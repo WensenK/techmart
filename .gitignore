@@ -1,11 +1,8 @@
 # Paket awal (tidak dipakai)
 /techmart-zip/
 
-# Rahasia & konfigurasi lokal — JANGAN di-commit
-.env
-.env.*
-!.env.example
-!.env.local.example
+# Rahasia & konfigurasi lokal (API key, password DB): JANGAN di-commit
+.env*
 
 # Dependensi & hasil build (diinstal ulang dengan composer install / npm install)
 node_modules/

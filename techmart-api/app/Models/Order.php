@@ -38,13 +38,18 @@ class Order extends Model
     protected $fillable = [
         'user_id', 'order_code', 'status', 'subtotal', 'shipping_cost', 'total',
         'shipping_name', 'shipping_phone', 'shipping_address', 'shipping_city',
-        'shipping_postal_code', 'courier', 'courier_service', 'tracking_number', 'notes',
+        'shipping_postal_code', 'courier', 'courier_service', 'courier_code', 'courier_type',
+        'tracking_number', 'tracking_provider', 'biteship_order_id', 'biteship_tracking_id',
+        'biteship_status', 'tracking_synced_at', 'notes',
         'snap_token', 'snap_redirect_url', 'payment_type', 'transaction_id',
         'paid_at', 'processed_at', 'shipped_at', 'delivered_at', 'completed_at', 'cancelled_at',
         'stock_restored',
     ];
 
     protected $hidden = ['stock_restored'];
+
+    /** Dikirim ke frontend supaya admin tahu tombol mana yang ditampilkan. */
+    protected $appends = ['shipping_provider'];
 
     protected function casts(): array
     {
@@ -58,6 +63,7 @@ class Order extends Model
             'delivered_at' => 'datetime',
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'tracking_synced_at' => 'datetime',
             'stock_restored' => 'boolean',
         ];
     }
@@ -88,6 +94,15 @@ class Order extends Model
     public function visibleTrackings(): HasMany
     {
         return $this->trackings()->where('occurred_at', '<=', now());
+    }
+
+    /**
+     * "biteship" bila ongkirnya dihitung Biteship (punya courier_code), selain itu "simulator".
+     * Setelah dikirim, nilai yang tersimpan di tracking_provider yang dipakai.
+     */
+    public function getShippingProviderAttribute(): string
+    {
+        return $this->tracking_provider ?? ($this->courier_code ? 'biteship' : 'simulator');
     }
 
     public function isPaid(): bool

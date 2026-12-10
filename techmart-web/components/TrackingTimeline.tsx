@@ -1,5 +1,7 @@
 import {
   CircleCheck,
+  CirclePause,
+  Undo2,
   CircleX,
   Clock,
   CreditCard,
@@ -25,6 +27,12 @@ const ICONS: Record<string, LucideIcon> = {
   in_transit: Truck,
   hub_destination: Building2,
   out_for_delivery: MapPin,
+  // Status dari Biteship
+  pickup: Truck,
+  picked_up: PackageCheck,
+  on_hold: CirclePause,
+  returned: Undo2,
+  shipping_failed: CircleX,
   delivered: CircleCheck,
   completed: CircleCheck,
 };

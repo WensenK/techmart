@@ -11,21 +11,39 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class CheckoutController extends Controller
 {
-    public function __construct(private MidtransService $midtrans)
-    {
+    public function __construct(
+        private MidtransService $midtrans,
+        private ShippingService $shipping,
+    ) {
     }
 
     /**
-     * GET /api/shipping-options
+     * GET /api/shipping-options?postal_code=12345
+     * Ongkir untuk isi keranjang pembeli ke kode pos tujuan.
      */
-    public function shippingOptions(): JsonResponse
+    public function shippingOptions(Request $request): JsonResponse
     {
-        return response()->json(['data' => ShippingService::all()]);
+        $data = $request->validate([
+            'postal_code' => ['required', 'digits:5'],
+        ], [
+            'postal_code.digits' => 'Kode pos harus 5 digit.',
+        ]);
+
+        $cartItems = $request->user()->cartItems()->with('product')->get();
+
+        if ($cartItems->isEmpty()) {
+            throw ValidationException::withMessages(['cart' => 'Keranjang belanja masih kosong.']);
+        }
+
+        return response()->json([
+            'data' => $this->shipping->options($data['postal_code'], $cartItems),
+            'provider' => $this->shipping->provider(),
+        ]);
     }
 
     /**
@@ -40,21 +58,29 @@ class CheckoutController extends Controller
             'shipping_address' => ['required', 'string', 'max:500'],
             'shipping_city' => ['required', 'string', 'max:100'],
             'shipping_postal_code' => ['required', 'digits:5'],
-            'shipping_option' => ['required', Rule::in(ShippingService::codes())],
+            'shipping_option' => ['required', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
             'shipping_postal_code.digits' => 'Kode pos harus 5 digit.',
         ]);
 
         $user = $request->user();
-        $cartItems = $user->cartItems()->get();
+        $cartItems = $user->cartItems()->with('product')->get();
 
         if ($cartItems->isEmpty()) {
             throw ValidationException::withMessages(['cart' => 'Keranjang belanja masih kosong.']);
         }
 
-        $shipping = ShippingService::find($data['shipping_option']);
+        // Harga ongkir diambil ulang di server (bukan dari browser)
+        $shipping = $this->shipping->find($data['shipping_option'], $data['shipping_postal_code'], $cartItems);
 
+        if (! $shipping) {
+            throw ValidationException::withMessages([
+                'shipping_option' => 'Pilihan pengiriman sudah tidak tersedia. Pilih ulang kurir.',
+            ]);
+        }
+
+        // 1. Kunci stok & buat pesanan (transaksi DB singkat, tanpa memanggil API luar)
         $order = DB::transaction(function () use ($user, $cartItems, $data, $shipping) {
             // Kunci baris produk agar stok tidak bentrok saat checkout bersamaan
             $products = Product::whereIn('id', $cartItems->pluck('product_id'))
@@ -107,23 +133,40 @@ class CheckoutController extends Controller
                 'shipping_postal_code' => $data['shipping_postal_code'],
                 'courier' => $shipping['courier'],
                 'courier_service' => $shipping['service'],
+                'courier_code' => $shipping['courier_code'] ?? null,
+                'courier_type' => $shipping['service_code'] ?? null,
                 'notes' => $data['notes'] ?? null,
             ]);
 
             $order->items()->createMany($lines);
             $order->addTracking('created', 'Pesanan dibuat. Menunggu pembayaran.');
 
-            // Jika Midtrans gagal, exception akan me-rollback seluruh transaksi
-            $snap = $this->midtrans->createSnapTransaction($order);
-            $order->update([
-                'snap_token' => $snap['token'],
-                'snap_redirect_url' => $snap['redirect_url'],
-            ]);
-
-            $user->cartItems()->delete();
-
             return $order;
         });
+
+        // 2. Buat transaksi Midtrans di luar kunci DB, supaya stok produk tidak terkunci selama menunggu Midtrans
+        try {
+            $snap = $this->midtrans->createSnapTransaction($order);
+        } catch (Throwable $e) {
+            // Gagal: kembalikan stok dan hapus pesanan; keranjang pembeli tetap utuh untuk dicoba lagi
+            DB::transaction(function () use ($order) {
+                $order->restoreStock();
+                $order->delete();
+            });
+
+            report($e);
+
+            throw ValidationException::withMessages([
+                'payment' => 'Gagal membuat transaksi pembayaran. Keranjang Anda masih tersimpan, silakan coba lagi.',
+            ]);
+        }
+
+        $order->update([
+            'snap_token' => $snap['token'],
+            'snap_redirect_url' => $snap['redirect_url'],
+        ]);
+
+        $user->cartItems()->delete();
 
         return response()->json([
             'order' => $order->load('items'),

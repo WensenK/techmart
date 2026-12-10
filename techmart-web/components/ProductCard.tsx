@@ -15,7 +15,7 @@ export default function ProductCard({ product }: { product: Product }) {
       className={`group relative flex flex-col rounded-xl border border-line bg-surface p-3 outline-none transition duration-200 ease-out ${
         soldOut
           ? "hover:border-muted/40 focus-visible:border-primary"
-          : // Terangkat + bingkai & cahaya ungu saat di-hover atau difokus keyboard
+          : // Terangkat + bingkai & bayangan hijau tipis saat di-hover atau difokus keyboard (penanda kartu aktif)
             "hover:-translate-y-1 hover:border-primary/70 hover:shadow-[0_18px_40px_-18px_var(--primary)] focus-visible:-translate-y-1 focus-visible:border-primary focus-visible:shadow-[0_18px_40px_-18px_var(--primary)]"
       }`}
     >
@@ -48,7 +48,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <span className="text-xs text-muted">{product.brand}</span>
         <h3
           className={`mt-0.5 line-clamp-2 font-sans text-sm font-semibold leading-snug transition-colors ${
-            soldOut ? "text-muted" : "text-ink group-hover:text-primary"
+            soldOut ? "text-muted" : "text-ink group-hover:text-accent"
           }`}
         >
           {product.name}

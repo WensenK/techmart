@@ -20,7 +20,7 @@ export default function Placeholder({ label = "Foto belum tersedia", icon: Icon 
       aria-label={label}
     >
       <span
-        className={`flex items-center justify-center rounded-full bg-surface text-primary shadow-sm ring-1 ring-line ${
+        className={`flex items-center justify-center rounded-full bg-surface text-accent shadow-sm ring-1 ring-line ${
           compact ? "h-7 w-7" : "h-14 w-14"
         }`}
       >

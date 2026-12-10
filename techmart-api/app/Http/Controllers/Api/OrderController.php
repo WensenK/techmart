@@ -41,7 +41,7 @@ class OrderController extends Controller
 
     /**
      * POST /api/orders/{order}/check-status
-     * Sinkronkan status pembayaran dari Midtrans (+ status pengiriman dari simulator).
+     * Sinkronkan status pembayaran dari Midtrans (+ status pengiriman dari Biteship/simulator).
      */
     public function checkStatus(Request $request, Order $order): JsonResponse
     {
@@ -54,7 +54,7 @@ class OrderController extends Controller
             }
         }
 
-        $this->tracking->sync($order);
+        $this->tracking->sync($order, true);
 
         return response()->json(['data' => $this->detail($order)]);
     }

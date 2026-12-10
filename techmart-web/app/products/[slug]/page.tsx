@@ -18,7 +18,7 @@ async function getProduct(slug: string) {
 export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
   const res = await getProduct(slug);
-  return { title: res ? `${res.data.name} — TechMart` : "Produk tidak ditemukan — TechMart" };
+  return { title: res ? `${res.data.name} · TechMart` : "Produk tidak ditemukan · TechMart" };
 }
 
 export default async function ProductDetailPage({ params }: { params: Params }) {
@@ -71,10 +71,10 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
           <div className="mt-6 grid gap-2 text-sm sm:grid-cols-2">
             <div className="flex items-center gap-2 rounded-md bg-soft px-3 py-2.5">
-              <ShieldCheck className="h-4 w-4 text-primary" /> Garansi resmi distributor
+              <ShieldCheck className="h-4 w-4 text-accent" /> Garansi resmi distributor
             </div>
             <div className="flex items-center gap-2 rounded-md bg-soft px-3 py-2.5">
-              <Truck className="h-4 w-4 text-primary" /> Dikirim ke seluruh Indonesia
+              <Truck className="h-4 w-4 text-accent" /> Dikirim ke seluruh Indonesia
             </div>
           </div>
         </div>

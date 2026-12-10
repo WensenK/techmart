@@ -53,7 +53,7 @@ export default async function HomePage() {
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
             {TRUST.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-2">
-                <Icon className="h-4 w-4 text-primary" /> {text}
+                <Icon className="h-4 w-4 text-accent" /> {text}
               </li>
             ))}
           </ul>
@@ -74,7 +74,7 @@ export default async function HomePage() {
                 href={`/products?category=${cat.slug}`}
                 className="group relative flex items-center gap-4 overflow-hidden rounded-xl border border-line bg-surface p-5 transition-colors hover:border-primary/60"
               >
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-soft text-primary">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-soft text-accent">
                   <Icon className="h-6 w-6" strokeWidth={1.75} />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -82,8 +82,8 @@ export default async function HomePage() {
                   <p className="truncate text-sm text-muted">{cat.description}</p>
                   <p className="mt-1 text-xs text-muted">{cat.products_count ?? 0} produk</p>
                 </div>
-                <ChevronRight className="h-5 w-5 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary" />
-                <Icon className="pointer-events-none absolute -bottom-6 -right-4 h-28 w-28 text-primary opacity-[0.06]" aria-hidden />
+                <ChevronRight className="h-5 w-5 text-muted transition group-hover:translate-x-0.5 group-hover:text-accent" />
+                <Icon className="pointer-events-none absolute -bottom-6 -right-4 h-28 w-28 text-accent opacity-[0.06]" aria-hidden />
               </Link>
             );
           })}
@@ -95,7 +95,7 @@ export default async function HomePage() {
         <section>
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-bold sm:text-3xl">Pilihan minggu ini</h2>
-            <Link href="/products" className="flex shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline">
+            <Link href="/products" className="flex shrink-0 items-center gap-1 text-sm font-medium text-accent hover:underline">
               Lihat semua produk <ChevronRight className="h-4 w-4" />
             </Link>
           </div>

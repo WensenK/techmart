@@ -4,39 +4,45 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Token tema TechMart — "plasma on void"
-  Light: kertas biru pucat + aksen ungu plasma
-  Dark : biru-ungu gelap (bukan hitam pekat) + aksen ungu plasma yang lebih terang
+  Token tema TechMart: "toxic on graphite"
+  Light: putih bersih, netral bernada hijau tipis, aksen hijau toksik
+  Dark : grafit (bukan hitam pekat) + hijau toksik yang lebih terang
+
+  --primary  = isian (tombol, badge, logo). Teks di atasnya selalu gelap (--primary-fg).
+  --accent   = hijau untuk TEKS & IKON. Di light lebih tua, karena hijau toksik di atas putih
+               kontrasnya hanya ~2:1 (gagal WCAG). Pakai text-accent, bukan text-primary.
 */
 :root {
-  --page: #f3f4fa;
+  --page: #ffffff;
   --surface: #ffffff;
-  --soft: #eceefa;
-  --soft-strong: #dfe2f5;
-  --line: #e0e3f0;
-  --ink: #14162b;
-  --muted: #5d6384;
-  --primary: #6343f0;
-  --primary-hover: #5233dc;
-  --primary-fg: #ffffff;
-  --signal: #0891b2; /* cyan: hanya untuk indikator "live"/tersedia */
-  --photo: #f1f2f8; /* latar tile foto produk */
+  --soft: #f2f4ef;
+  --soft-strong: #e4e8de;
+  --line: #e2e6dc;
+  --ink: #11140f;
+  --muted: #596053;
+  --primary: #84cc16;
+  --primary-hover: #77b812;
+  --primary-fg: #11140f;
+  --accent: #3f6212;
+  --signal: #3f6212; /* indikator "ready"/tersedia */
+  --photo: #f4f5f2; /* latar tile foto produk */
   color-scheme: light;
 }
 
 .dark {
-  --page: #0d0f1e;
-  --surface: #151931;
-  --soft: #1d2240;
-  --soft-strong: #262c52;
-  --line: #262b47;
-  --ink: #e9ebf8;
-  --muted: #9096b8;
-  --primary: #7b5cff;
-  --primary-hover: #8f75ff;
-  --primary-fg: #ffffff;
-  --signal: #22d3ee;
-  --photo: #e7e9f4; /* tetap terang agar foto berlatar putih menyatu */
+  --page: #0c0e0b;
+  --surface: #141713;
+  --soft: #1c2019;
+  --soft-strong: #252a21;
+  --line: #2a2f26;
+  --ink: #e9ede4;
+  --muted: #9ca394;
+  --primary: #a3e635;
+  --primary-hover: #b8f25a;
+  --primary-fg: #0c0e0b;
+  --accent: #a3e635;
+  --signal: #a3e635;
+  --photo: #e8ebe3; /* tetap terang agar foto berlatar putih menyatu */
   color-scheme: dark;
 }
 
@@ -54,6 +60,7 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-fg: var(--primary-fg);
+  --color-accent: var(--accent);
   --color-signal: var(--signal);
   --color-photo: var(--photo);
 }
@@ -71,7 +78,7 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-/* Sudut terpotong ala HUD — dipakai hemat: tombol utama & panel hero */
+/* Sudut terpotong ala HUD, dipakai hemat: tombol utama & panel hero */
 .chamfer {
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
@@ -99,8 +106,9 @@ h3 {
   display: none;
 }
 
+/* Pakai --accent: hijau toksik terlalu pucat sebagai cincin fokus di atas putih */
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 

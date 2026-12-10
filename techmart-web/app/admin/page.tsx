@@ -70,12 +70,12 @@ export default function AdminDashboardPage() {
           href="/admin/products?status=no_image"
           className="mt-6 flex items-center gap-3 rounded-xl border border-dashed border-primary/50 bg-primary/5 px-5 py-4 text-sm transition-colors hover:bg-primary/10"
         >
-          <ImagePlus className="h-5 w-5 shrink-0 text-primary" />
+          <ImagePlus className="h-5 w-5 shrink-0 text-accent" />
           <span className="flex-1">
             <b>{stats.products_without_image} produk belum punya foto.</b>{" "}
             <span className="text-muted">Produk dengan foto lebih meyakinkan pembeli. Upload sekarang.</span>
           </span>
-          <ArrowRight className="h-4 w-4 text-primary" />
+          <ArrowRight className="h-4 w-4 text-accent" />
         </Link>
       )}
 

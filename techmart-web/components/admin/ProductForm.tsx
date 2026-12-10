@@ -342,14 +342,14 @@ export default function ProductForm({ product }: { product?: AdminProduct }) {
               <ProductImage product={current} className="aspect-square w-full" />
             ) : (
               <div className="hud-grid flex aspect-square w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-line bg-soft text-center">
-                <ImagePlus className="h-8 w-8 text-primary" strokeWidth={1.5} />
+                <ImagePlus className="h-8 w-8 text-accent" strokeWidth={1.5} />
                 <span className="text-sm font-medium">Seret foto ke sini</span>
                 <span className="text-xs text-muted">atau klik untuk memilih file</span>
               </div>
             )}
             {imageBusy && (
               <span className="absolute inset-0 flex items-center justify-center bg-surface/70">
-                <LoaderCircle className="h-6 w-6 animate-spin text-primary" />
+                <LoaderCircle className="h-6 w-6 animate-spin text-accent" />
               </span>
             )}
           </button>

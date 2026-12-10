@@ -30,16 +30,47 @@ export default function CheckoutPage() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [ratesLoading, setRatesLoading] = useState(false);
+  const [ratesError, setRatesError] = useState<string | null>(null);
 
-  // Ambil pilihan kurir
+  const postal = form.shipping_postal_code;
+  const postalReady = /^\d{5}$/.test(postal);
+
+  // Hitung ongkir setiap kode pos (5 digit) atau isi keranjang berubah
   useEffect(() => {
-    api<{ data: ShippingOption[] }>("/shipping-options")
-      .then((res) => {
+    if (!user || !postalReady || cart.items.length === 0) {
+      setOptions([]);
+      setRatesError(null);
+      return;
+    }
+
+    let active = true;
+    const timer = setTimeout(async () => {
+      setRatesLoading(true);
+      setRatesError(null);
+      try {
+        const res = await api<{ data: ShippingOption[] }>(`/shipping-options?postal_code=${postal}`);
+        if (!active) return;
         setOptions(res.data);
-        setForm((f) => ({ ...f, shipping_option: f.shipping_option || res.data[0]?.code || "" }));
-      })
-      .catch(() => setError("Gagal memuat pilihan pengiriman."));
-  }, []);
+        // Pertahankan pilihan lama bila masih tersedia, selain itu pilih yang termurah
+        setForm((f) => ({
+          ...f,
+          shipping_option: res.data.some((o) => o.code === f.shipping_option) ? f.shipping_option : res.data[0]?.code ?? "",
+        }));
+      } catch (err) {
+        if (!active) return;
+        setOptions([]);
+        setRatesError(errorMessage(err));
+      } finally {
+        if (active) setRatesLoading(false);
+      }
+    }, 400);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [user, postal, postalReady, cart.subtotal, cart.total_quantity, cart.items.length]);
 
   // Isi otomatis nama & HP dari akun
   useEffect(() => {
@@ -129,8 +160,19 @@ export default function CheckoutPage() {
                 <input required value={form.shipping_city} onChange={set("shipping_city")} className={input} />
               </div>
               <div>
-                <label className={label}>Kode Pos</label>
-                <input required inputMode="numeric" maxLength={5} value={form.shipping_postal_code} onChange={set("shipping_postal_code")} className={input} />
+                <label htmlFor="postal" className={label}>Kode Pos</label>
+                <input
+                  id="postal"
+                  required
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  maxLength={5}
+                  pattern="\d{5}"
+                  value={form.shipping_postal_code}
+                  // Ongkir dihitung dari kode pos, jadi hanya angka yang diterima
+                  onChange={(e) => setForm((f) => ({ ...f, shipping_postal_code: e.target.value.replace(/\D/g, "").slice(0, 5) }))}
+                  className={input}
+                />
               </div>
               <div className="sm:col-span-2">
                 <label className={label}>Catatan (opsional)</label>
@@ -141,7 +183,18 @@ export default function CheckoutPage() {
 
           <section className={`${card} p-6`}>
             <h2 className="font-semibold">Metode Pengiriman</h2>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {!postalReady ? (
+              <p className="mt-3 text-sm text-muted">Isi kode pos tujuan untuk melihat kurir dan ongkos kirim.</p>
+            ) : ratesLoading ? (
+              <p className="mt-3 flex items-center gap-2 text-sm text-muted" role="status">
+                <LoaderCircle className="h-4 w-4 animate-spin" /> Menghitung ongkir ke {postal}...
+              </p>
+            ) : ratesError ? (
+              <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-300">{ratesError}</p>
+            ) : options.length === 0 ? (
+              <p className="mt-3 text-sm text-muted">Belum ada kurir yang melayani kode pos {postal}. Periksa kembali kode posnya.</p>
+            ) : null}
+            <div className={`grid gap-3 sm:grid-cols-2 ${options.length > 0 && !ratesLoading ? "mt-4" : "hidden"}`}>
               {options.map((o) => (
                 <label
                   key={o.code}
@@ -200,7 +253,7 @@ export default function CheckoutPage() {
 
           {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
-          <button type="submit" disabled={submitting || !shipping} className={`${btnPrimary} mt-5 w-full`}>
+          <button type="submit" disabled={submitting || ratesLoading || !shipping}className={`${btnPrimary} mt-5 w-full`}>
             {submitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
             Bayar Sekarang
           </button>

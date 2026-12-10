@@ -2,37 +2,57 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Collection;
+
 /**
- * Ongkir sederhana (tarif tetap). Nanti bisa diganti dengan API RajaOngkir/Biteship
- * saat fitur tracking ditambahkan.
+ * Pilihan pengiriman saat checkout.
+ * - Jika BITESHIP_API_KEY diisi: ongkir asli dari Biteship berdasarkan kode pos & berat keranjang.
+ * - Jika kosong: tarif tetap di bawah (cadangan untuk development tanpa internet/API key).
  */
 class ShippingService
 {
-    public const OPTIONS = [
-        ['code' => 'jne-reg',    'courier' => 'JNE',      'service' => 'Reguler',  'etd' => '2-4 hari', 'cost' => 20000],
-        ['code' => 'jne-yes',    'courier' => 'JNE',      'service' => 'YES',      'etd' => '1 hari',   'cost' => 38000],
-        ['code' => 'sicepat-reg','courier' => 'SiCepat',  'service' => 'REG',      'etd' => '2-3 hari', 'cost' => 18000],
-        ['code' => 'jnt-ez',     'courier' => 'J&T',      'service' => 'EZ',       'etd' => '2-3 hari', 'cost' => 19000],
+    public const FLAT_OPTIONS = [
+        ['code' => 'jne-reg',     'courier' => 'JNE',     'service' => 'Reguler', 'etd' => '2-4 hari', 'cost' => 20000],
+        ['code' => 'jne-yes',     'courier' => 'JNE',     'service' => 'YES',     'etd' => '1 hari',   'cost' => 38000],
+        ['code' => 'sicepat-reg', 'courier' => 'SiCepat', 'service' => 'REG',     'etd' => '2-3 hari', 'cost' => 18000],
+        ['code' => 'jnt-ez',      'courier' => 'J&T',     'service' => 'EZ',      'etd' => '2-3 hari', 'cost' => 19000],
     ];
 
-    public static function all(): array
+    public function __construct(private BiteshipService $biteship)
     {
-        return self::OPTIONS;
     }
 
-    public static function codes(): array
+    public function provider(): string
     {
-        return array_column(self::OPTIONS, 'code');
+        return $this->biteship->enabled() ? 'biteship' : 'flat';
     }
 
-    public static function find(string $code): ?array
+    /**
+     * @param  Collection<int, \App\Models\CartItem>  $cartItems  dengan relasi product
+     */
+    public function options(string $postalCode, Collection $cartItems): array
     {
-        foreach (self::OPTIONS as $option) {
-            if ($option['code'] === $code) {
-                return $option;
-            }
+        if (! $this->biteship->enabled()) {
+            return self::FLAT_OPTIONS;
         }
 
-        return null;
+        return $this->biteship->rates($postalCode, $this->items($cartItems));
+    }
+
+    /** Cari pilihan yang dikirim pembeli. Harga selalu diambil ulang dari server, bukan dari browser. */
+    public function find(string $code, string $postalCode, Collection $cartItems): ?array
+    {
+        return collect($this->options($postalCode, $cartItems))->firstWhere('code', $code);
+    }
+
+    private function items(Collection $cartItems): array
+    {
+        return $cartItems->map(fn ($cartItem) => [
+            'name' => $cartItem->product->name,
+            'value' => (int) $cartItem->product->price,
+            'quantity' => (int) $cartItem->quantity,
+            'weight' => max(1, (int) $cartItem->product->weight),
+            'category' => 'electronic',
+        ])->values()->all();
     }
 }

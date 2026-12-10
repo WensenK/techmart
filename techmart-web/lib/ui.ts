@@ -14,6 +14,5 @@ export const input =
 
 export const label = "mb-1.5 block text-sm font-medium text-ink";
 
-// Penanda bagian: huruf biasa (bukan kapital semua) dengan garis aksen pendek
-export const eyebrow =
-  "flex items-center gap-2 text-xs font-medium text-muted before:h-px before:w-5 before:bg-primary";
+// Penanda bagian: teks kecil huruf biasa (bukan kapital semua), tanpa garis hias
+export const eyebrow = "text-xs font-medium text-muted";

@@ -12,7 +12,7 @@ const display = Chakra_Petch({ subsets: ["latin"], weight: ["500", "600", "700"]
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
-  title: "TechMart — Laptop, Smartphone & Gaming Gear",
+  title: "TechMart: Laptop, Smartphone & Gaming Gear",
   description: "Toko online laptop, smartphone, dan aksesoris gaming dengan garansi resmi dan pengiriman ke seluruh Indonesia.",
 };
 

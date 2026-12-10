@@ -3,25 +3,62 @@
 namespace App\Services;
 
 use App\Models\Order;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Simulator tracking pengiriman (mode sandbox).
+ * Alur pengiriman pesanan dengan dua sumber tracking:
  *
- * Cara kerja:
- * - Saat admin mengirim pesanan, seluruh perjalanan paket dibuat sekaligus
- *   sebagai event dengan waktu di masa depan (jeda: config tracking.step_minutes).
- * - Pelanggan hanya melihat event yang waktunya sudah lewat, jadi timeline
- *   "bergerak sendiri" tanpa cron/queue.
- * - Saat event "delivered" sudah lewat, status order otomatis menjadi delivered (lihat sync()).
+ * 1. Biteship (pesanan yang ongkirnya dihitung Biteship, kolom courier_code terisi)
+ *    - Saat admin mengirim, order pengiriman dibuat di Biteship → dapat nomor resi (waybill).
+ *    - sync() mengambil riwayat dari GET /v1/trackings/{id} dan menyalinnya ke order_trackings.
+ *      Webhook tidak bisa menjangkau localhost, jadi status diambil (polling) saat pesanan dibuka
+ *      atau oleh perintah terjadwal `orders:sync`.
+ *    - Mode testing: kurir tidak menjemput paket; ubah status lewat dashboard Biteship.
  *
- * Nanti class ini bisa diganti dengan integrasi API kurir asli (Biteship/RajaOngkir)
- * tanpa mengubah frontend, karena format event-nya sama.
+ * 2. Simulator (cadangan bila BITESHIP_API_KEY kosong / pesanan lama bertarif tetap)
+ *    - Seluruh perjalanan dijadwalkan sebagai event masa depan (jeda: config tracking.step_minutes)
+ *      dan baru tampil saat waktunya lewat.
  */
 class TrackingService
 {
+    /** Status Biteship → kode event timeline TechMart. */
+    private const BITESHIP_CODES = [
+        'confirmed' => 'manifested',
+        'allocated' => 'manifested',
+        'picking_up' => 'pickup',
+        'picked' => 'picked_up',
+        'in_transit' => 'in_transit',
+        'dropping_off' => 'out_for_delivery',
+        'delivered' => 'delivered',
+        'on_hold' => 'on_hold',
+        'return_in_transit' => 'returned',
+        'returned' => 'returned',
+        'rejected' => 'shipping_failed',
+        'courier_not_found' => 'shipping_failed',
+        'cancelled' => 'shipping_failed',
+        'disposed' => 'shipping_failed',
+    ];
+
+    /** Teks cadangan bila riwayat Biteship tidak berisi catatan. */
+    private const BITESHIP_TEXT = [
+        'manifested' => 'Order pengiriman dikonfirmasi kurir.',
+        'pickup' => 'Kurir sedang menuju gudang untuk menjemput paket.',
+        'picked_up' => 'Paket sudah dijemput kurir.',
+        'in_transit' => 'Paket dalam perjalanan.',
+        'out_for_delivery' => 'Paket sedang diantar ke alamat penerima.',
+        'delivered' => 'Paket telah diterima.',
+        'on_hold' => 'Pengiriman tertahan sementara.',
+        'returned' => 'Paket dikembalikan ke pengirim.',
+        'shipping_failed' => 'Pengiriman tidak dapat dilanjutkan.',
+    ];
+
+    public function __construct(private BiteshipService $biteship)
+    {
+    }
+
     /** Admin mulai memproses (mengemas) pesanan yang sudah dibayar. */
     public function process(Order $order): Order
     {
@@ -44,6 +81,10 @@ class TrackingService
             throw ValidationException::withMessages(['status' => 'Pesanan harus berstatus Lunas/Diproses sebelum dikirim.']);
         }
 
+        if ($order->shipping_provider === 'biteship') {
+            return $this->shipWithBiteship($order);
+        }
+
         $trackingNumber = $trackingNumber ? strtoupper(trim($trackingNumber)) : $this->generateTrackingNumber($order->courier);
 
         if (Order::where('tracking_number', $trackingNumber)->whereKeyNot($order->id)->exists()) {
@@ -59,6 +100,7 @@ class TrackingService
             $order->update([
                 'status' => Order::STATUS_SHIPPED,
                 'tracking_number' => $trackingNumber,
+                'tracking_provider' => 'simulator',
                 'shipped_at' => now(),
             ]);
 
@@ -75,6 +117,12 @@ class TrackingService
             throw ValidationException::withMessages(['status' => 'Hanya pesanan yang sedang dikirim yang bisa dimajukan.']);
         }
 
+        if ($order->shipping_provider === 'biteship') {
+            throw ValidationException::withMessages([
+                'status' => 'Pesanan ini dilacak lewat Biteship. Ubah statusnya di dashboard Biteship (mode testing), lalu muat ulang.',
+            ]);
+        }
+
         $upcoming = $order->trackings()->where('occurred_at', '>', now())->get();
 
         if ($upcoming->isNotEmpty()) {
@@ -89,11 +137,18 @@ class TrackingService
         return $this->sync($order);
     }
 
-    /** Perbarui status order berdasarkan event yang sudah terjadi. Dipanggil setiap kali order dibaca. */
-    public function sync(Order $order): Order
+    /**
+     * Perbarui status order berdasarkan event yang sudah terjadi. Dipanggil setiap kali order dibaca.
+     * $force = true mengabaikan jeda sinkron Biteship (tombol "Muat ulang"/"Cek status").
+     */
+    public function sync(Order $order, bool $force = false): Order
     {
         if ($order->status !== Order::STATUS_SHIPPED) {
             return $order;
+        }
+
+        if ($order->shipping_provider === 'biteship') {
+            return $this->syncBiteship($order, $force);
         }
 
         $delivered = $order->trackings()
@@ -124,6 +179,102 @@ class TrackingService
         });
 
         return $order->refresh();
+    }
+
+    private function shipWithBiteship(Order $order): Order
+    {
+        if (! $this->biteship->enabled()) {
+            throw ValidationException::withMessages([
+                'shipping' => 'BITESHIP_API_KEY belum diisi di .env backend, padahal ongkir pesanan ini dihitung Biteship.',
+            ]);
+        }
+
+        // Order Biteship dibuat di luar transaksi DB: kalau Biteship menolak, pesanan tetap berstatus semula
+        $result = $this->biteship->createOrder($order);
+        $courier = $result['courier'] ?? [];
+
+        DB::transaction(function () use ($order, $result, $courier) {
+            if ($order->status === Order::STATUS_PAID) {
+                $order->update(['status' => Order::STATUS_PROCESSING, 'processed_at' => now()]);
+                $order->addTracking('processing', 'Pesanan sedang dikemas oleh penjual.', 'Gudang TechMart');
+            }
+
+            $order->update([
+                'status' => Order::STATUS_SHIPPED,
+                'tracking_provider' => 'biteship',
+                'biteship_order_id' => $result['id'],
+                'biteship_tracking_id' => $courier['tracking_id'] ?? null,
+                'biteship_status' => $result['status'] ?? null,
+                // Resi kurir; jika kurir belum memberi resi, pakai ID tracking Biteship sementara
+                'tracking_number' => strtoupper((string) ($courier['waybill_id'] ?? $courier['tracking_id'] ?? $result['id'])),
+                'shipped_at' => now(),
+            ]);
+        });
+
+        return $this->sync($order->refresh(), true);
+    }
+
+    private function syncBiteship(Order $order, bool $force): Order
+    {
+        $interval = (int) config('biteship.sync_interval', 60);
+        $recentlySynced = $order->tracking_synced_at && $order->tracking_synced_at->gt(now()->subSeconds($interval));
+
+        if (! $order->biteship_order_id || (! $force && $recentlySynced) || ! $this->biteship->enabled()) {
+            return $order;
+        }
+
+        $data = $this->biteship->tracking($order->biteship_tracking_id, $order->biteship_order_id);
+        if (! $data) {
+            return $order; // Biteship tidak bisa dihubungi: coba lagi di sinkron berikutnya
+        }
+
+        DB::transaction(function () use ($order, $data) {
+            foreach ($data['history'] ?? [] as $event) {
+                $status = Str::snake((string) ($event['status'] ?? ''));
+                $code = self::BITESHIP_CODES[$status] ?? null;
+                if (! $code || empty($event['updated_at'])) {
+                    continue;
+                }
+
+                // Waktu dari Biteship berzona +07:00; simpan dalam zona aplikasi
+                $occurredAt = Carbon::parse($event['updated_at'])->setTimezone(config('app.timezone'));
+
+                $exists = $order->trackings()
+                    ->where('code', $code)
+                    ->where('occurred_at', $occurredAt)
+                    ->exists();
+
+                if (! $exists) {
+                    $note = trim((string) ($event['note'] ?? ''));
+                    $order->addTracking($code, Str::limit($note !== '' ? $note : self::BITESHIP_TEXT[$code], 250), null, $occurredAt);
+                }
+            }
+
+            $status = Str::snake((string) ($data['status'] ?? $order->biteship_status));
+            $updates = [
+                'biteship_status' => $status,
+                'tracking_synced_at' => now(),
+            ];
+
+            if (! $order->biteship_tracking_id && ! empty($data['tracking_id'])) {
+                $updates['biteship_tracking_id'] = $data['tracking_id'];
+            }
+
+            if (! empty($data['waybill_id']) && strtoupper($data['waybill_id']) !== $order->tracking_number
+                && ! Order::where('tracking_number', strtoupper($data['waybill_id']))->whereKeyNot($order->id)->exists()) {
+                $updates['tracking_number'] = strtoupper($data['waybill_id']);
+            }
+
+            if ($status === 'delivered') {
+                $delivered = $order->trackings()->where('code', 'delivered')->latest('occurred_at')->first();
+                $updates['status'] = Order::STATUS_DELIVERED;
+                $updates['delivered_at'] = $delivered?->occurred_at ?? now();
+            }
+
+            $order->update($updates);
+        });
+
+        return $order;
     }
 
     private function scheduleJourney(Order $order): void

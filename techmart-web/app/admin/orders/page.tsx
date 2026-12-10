@@ -104,7 +104,7 @@ function OrdersTable() {
                   <td className={td}><StatusBadge status={o.status} /></td>
                   <td className={td}>
                     <p>{o.courier} {o.courier_service}</p>
-                    <p className="font-mono text-xs text-muted">{o.tracking_number ?? "—"}</p>
+                    <p className="font-mono text-xs text-muted">{o.tracking_number ?? "-"}</p>
                   </td>
                   <td className={`${td} text-right font-semibold`}>{formatRupiah(o.total)}</td>
                 </tr>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminShell from "@/components/admin/AdminShell";
 
 export const metadata: Metadata = {
-  title: "Admin — TechMart",
+  title: "Admin · TechMart",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

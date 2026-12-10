@@ -20,7 +20,10 @@ class TrackingController extends Controller
         $order = Order::where('tracking_number', strtoupper(trim($trackingNumber)))->firstOrFail();
         $tracking->sync($order);
 
-        $journeyCodes = ['manifested', 'hub_origin', 'in_transit', 'hub_destination', 'out_for_delivery', 'delivered', 'completed'];
+        $journeyCodes = [
+            'manifested', 'pickup', 'picked_up', 'hub_origin', 'in_transit', 'hub_destination',
+            'out_for_delivery', 'on_hold', 'returned', 'shipping_failed', 'delivered', 'completed',
+        ];
 
         $events = $order->visibleTrackings()
             ->whereIn('code', $journeyCodes)

@@ -51,12 +51,12 @@ class OrderController extends Controller
 
     public function show(Order $order): JsonResponse
     {
-        $this->tracking->sync($order);
+        $this->tracking->sync($order, true);
 
         return response()->json(['data' => $this->detail($order)]);
     }
 
-    /** POST /api/admin/orders/{order}/process — mulai mengemas */
+    /** POST /api/admin/orders/{order}/process: mulai mengemas */
     public function process(Order $order): JsonResponse
     {
         $this->tracking->process($order);
@@ -64,7 +64,7 @@ class OrderController extends Controller
         return response()->json(['data' => $this->detail($order)]);
     }
 
-    /** POST /api/admin/orders/{order}/ship — serahkan ke kurir (resi opsional) */
+    /** POST /api/admin/orders/{order}/ship: serahkan ke kurir (Biteship membuat resi; simulator: resi opsional) */
     public function ship(Request $request, Order $order): JsonResponse
     {
         $data = $request->validate([
@@ -78,7 +78,7 @@ class OrderController extends Controller
         return response()->json(['data' => $this->detail($order)]);
     }
 
-    /** POST /api/admin/orders/{order}/advance — majukan simulasi tracking satu langkah */
+    /** POST /api/admin/orders/{order}/advance: majukan simulasi tracking satu langkah */
     public function advance(Order $order): JsonResponse
     {
         $this->tracking->advance($order);
@@ -86,7 +86,7 @@ class OrderController extends Controller
         return response()->json(['data' => $this->detail($order)]);
     }
 
-    /** POST /api/admin/orders/{order}/cancel — batalkan pesanan yang belum dibayar */
+    /** POST /api/admin/orders/{order}/cancel: batalkan pesanan yang belum dibayar */
     public function cancel(Order $order, MidtransService $midtrans): JsonResponse
     {
         if ($order->status !== Order::STATUS_PENDING) {

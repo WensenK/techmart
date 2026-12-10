@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowLeft, Ban, FastForward, LoaderCircle, PackageOpen, RefreshCw, Truck } from "lucide-react";
+import { ArrowLeft, Ban, ExternalLink, FastForward, LoaderCircle, PackageOpen, RefreshCw, Truck } from "lucide-react";
 import { PageHeader } from "@/components/admin/AdminUi";
 import OrderProgress from "@/components/OrderProgress";
 import StatusBadge from "@/components/StatusBadge";
@@ -67,6 +67,7 @@ export default function AdminOrderDetailPage() {
 
   const trackings = order.trackings ?? [];
   const upcoming = trackings.filter((t) => new Date(t.occurred_at).getTime() > Date.now()).length;
+  const viaBiteship = order.shipping_provider === "biteship";
   const spinner = (a: Action) => (busy === a ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null);
 
   return (
@@ -81,7 +82,7 @@ export default function AdminOrderDetailPage() {
         action={
           <div className="flex items-center gap-2">
             <StatusBadge status={order.status} />
-            <button onClick={load} disabled={busy !== null} className="rounded-md p-2 text-muted hover:bg-soft hover:text-ink" title="Muat ulang">
+            <button onClick={load} disabled={busy !== null} className="rounded-md p-2 text-muted hover:bg-soft hover:text-ink" title="Muat ulang" aria-label="Muat ulang status pesanan">
               <RefreshCw className={`h-4 w-4 ${busy === "refresh" ? "animate-spin" : ""}`} />
             </button>
           </div>
@@ -115,7 +116,18 @@ export default function AdminOrderDetailPage() {
                 </div>
               )}
 
-              {(order.status === "paid" || order.status === "processing") && (
+              {(order.status === "paid" || order.status === "processing") && viaBiteship && (
+                <div className={`flex flex-wrap items-center justify-between gap-3 ${order.status === "paid" ? "mt-5 border-t border-line pt-5" : ""}`}>
+                  <p className="max-w-md text-sm text-muted">
+                    Ongkir pesanan ini dari Biteship ({order.courier} {order.courier_service}). Biteship membuat order pengiriman dan nomor resi.
+                  </p>
+                  <button onClick={() => run("ship")} disabled={busy !== null} className={btnPrimary}>
+                    {spinner("ship") ?? <Truck className="h-4 w-4" />} Kirim lewat Biteship
+                  </button>
+                </div>
+              )}
+
+              {(order.status === "paid" || order.status === "processing") && !viaBiteship && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -141,7 +153,29 @@ export default function AdminOrderDetailPage() {
                 </form>
               )}
 
-              {order.status === "shipped" && (
+              {order.status === "shipped" && viaBiteship && (
+                <div className="space-y-3 text-sm">
+                  <p>
+                    Resi <b className="font-mono">{order.tracking_number}</b> · {order.courier} {order.courier_service}
+                    {order.biteship_status && (
+                      <> · status Biteship <b>{order.biteship_status.replaceAll("_", " ")}</b></>
+                    )}
+                  </p>
+                  <p className="text-muted">
+                    Mode testing Biteship tidak menjemput paket sungguhan. Ubah status order di dashboard Biteship, lalu tekan tombol muat ulang di atas.
+                  </p>
+                  <a
+                    href="https://dashboard.biteship.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`${btnSecondary} w-fit`}
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden /> Buka dashboard Biteship
+                  </a>
+                </div>
+              )}
+
+              {order.status === "shipped" && !viaBiteship && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="text-sm">
                     <p>

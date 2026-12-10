@@ -26,7 +26,7 @@ export default function OrderProgress({ status }: { status: OrderStatus }) {
         return (
           <li key={step.key} className="flex flex-1 flex-col items-center text-center">
             <div className="flex w-full items-center">
-              <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : done ? "bg-primary" : "bg-line"}`} />
+              <span className={`h-0.5 flex-1 ${i === 0 ? "invisible" : done ? "bg-accent" : "bg-line"}`} />
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   done ? "bg-primary text-primary-fg" : "border border-line bg-surface text-muted"
@@ -35,7 +35,7 @@ export default function OrderProgress({ status }: { status: OrderStatus }) {
                 {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
               </span>
               <span
-                className={`h-0.5 flex-1 ${isLast ? "invisible" : current > stepIndex ? "bg-primary" : "bg-line"}`}
+                className={`h-0.5 flex-1 ${isLast ? "invisible" : current > stepIndex ? "bg-accent" : "bg-line"}`}
               />
             </div>
             <span className={`mt-2 text-xs ${done ? "font-semibold text-ink" : "text-muted"}`}>{step.label}</span>

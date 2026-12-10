@@ -77,7 +77,7 @@ export default function SalesChart({ data }: { data: Point[] }) {
                       <div
                         className={`w-full max-w-10 rounded-t transition-opacity ${
                           active !== null && active !== i ? "opacity-40" : ""
-                        } ${d.revenue > 0 ? "bg-primary" : "bg-line"}`}
+                        } ${d.revenue > 0 ? "bg-accent" : "bg-line"}`}
                         style={{ height: d.revenue > 0 ? `${Math.max(h, 2)}%` : "2px" }}
                       />
                       {active === i && (

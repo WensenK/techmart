@@ -64,6 +64,8 @@ export type ShippingOption = {
   service: string;
   etd: string;
   cost: number;
+  courier_code?: string; // hanya dari Biteship
+  service_code?: string;
 };
 
 export type OrderStatus =
@@ -110,6 +112,9 @@ export type Order = {
   courier: string;
   courier_service: string;
   tracking_number: string | null;
+  /** biteship = ongkir & tracking dari Biteship, simulator = tarif tetap + simulator internal */
+  shipping_provider: "biteship" | "simulator";
+  biteship_status?: string | null;
   notes: string | null;
   snap_token: string | null;
   payment_type: string | null;

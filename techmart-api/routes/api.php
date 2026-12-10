@@ -28,7 +28,6 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/brands', [ProductController::class, 'brands']); // harus sebelum {slug}
 Route::get('/products/{slug}', [ProductController::class, 'show']);
-Route::get('/shipping-options', [CheckoutController::class, 'shippingOptions']);
 
 // Lacak paket berdasarkan nomor resi (tanpa login)
 Route::get('/tracking/{trackingNumber}', [TrackingController::class, 'show'])->middleware('throttle:30,1');
@@ -46,6 +45,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/cart/{cartItem}', [CartController::class, 'update']);
     Route::delete('/cart/{cartItem}', [CartController::class, 'destroy']);
 
+    // Ongkir butuh isi keranjang (berat) + kode pos tujuan
+    Route::get('/shipping-options', [CheckoutController::class, 'shippingOptions'])->middleware('throttle:30,1');
     Route::post('/checkout', [CheckoutController::class, 'store']);
 
     Route::get('/orders', [OrderController::class, 'index']);
