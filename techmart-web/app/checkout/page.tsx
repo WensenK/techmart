@@ -1,0 +1,214 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { CreditCard, LoaderCircle } from "lucide-react";
+import LoginRequired from "@/components/LoginRequired";
+import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
+import { api, errorMessage } from "@/lib/api";
+import { formatRupiah } from "@/lib/format";
+import { paySnap } from "@/lib/snap";
+import type { Order, ShippingOption } from "@/lib/types";
+import { btnPrimary, card, eyebrow, input, label } from "@/lib/ui";
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const { user, loading: authLoading } = useAuth();
+  const { cart, refresh } = useCart();
+
+  const [options, setOptions] = useState<ShippingOption[]>([]);
+  const [form, setForm] = useState({
+    shipping_name: "",
+    shipping_phone: "",
+    shipping_address: "",
+    shipping_city: "",
+    shipping_postal_code: "",
+    shipping_option: "",
+    notes: "",
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Ambil pilihan kurir
+  useEffect(() => {
+    api<{ data: ShippingOption[] }>("/shipping-options")
+      .then((res) => {
+        setOptions(res.data);
+        setForm((f) => ({ ...f, shipping_option: f.shipping_option || res.data[0]?.code || "" }));
+      })
+      .catch(() => setError("Gagal memuat pilihan pengiriman."));
+  }, []);
+
+  // Isi otomatis nama & HP dari akun
+  useEffect(() => {
+    if (user) {
+      setForm((f) => ({
+        ...f,
+        shipping_name: f.shipping_name || user.name,
+        shipping_phone: f.shipping_phone || user.phone || "",
+      }));
+    }
+  }, [user]);
+
+  if (authLoading) {
+    return <div className="flex justify-center py-20"><LoaderCircle className="h-6 w-6 animate-spin text-muted" /></div>;
+  }
+  if (!user) return <LoginRequired redirect="/checkout" message="Masuk untuk melanjutkan checkout." />;
+
+  if (cart.items.length === 0 && !submitting) {
+    return (
+      <div className={`${card} mx-auto max-w-md p-10 text-center`}>
+        <h1 className="text-lg font-semibold">Keranjang kosong</h1>
+        <p className="mt-1 text-sm text-muted">Tambahkan produk dulu sebelum checkout.</p>
+        <Link href="/products" className={`${btnPrimary} mt-6`}>Lihat Produk</Link>
+      </div>
+    );
+  }
+
+  const shipping = options.find((o) => o.code === form.shipping_option);
+  const total = cart.subtotal + (shipping?.cost ?? 0);
+
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      // 1. Buat order di backend → backend membuat transaksi Snap Midtrans
+      const res = await api<{ order: Order; snap_token: string }>("/checkout", { method: "POST", body: form });
+      const code = res.order.order_code;
+
+      // 2. Buka popup pembayaran Midtrans (jika gagal dimuat, user tetap bisa bayar dari halaman pesanan)
+      await paySnap(res.snap_token).catch(() => null);
+
+      // 3. Keranjang sudah dikosongkan backend; arahkan ke halaman pesanan (status disinkronkan di sana)
+      await refresh();
+      router.push(`/orders/${code}`);
+    } catch (err) {
+      setError(errorMessage(err));
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div>
+      <p className={eyebrow}>Checkout</p>
+      <h1 className="mt-1 text-2xl font-bold tracking-tight">Pengiriman & Pembayaran</h1>
+
+      <form onSubmit={submit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="space-y-6">
+          <section className={`${card} p-6`}>
+            <h2 className="font-semibold">Alamat Pengiriman</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              <div>
+                <label className={label}>Nama Penerima</label>
+                <input required value={form.shipping_name} onChange={set("shipping_name")} className={input} />
+              </div>
+              <div>
+                <label className={label}>Nomor Handphone</label>
+                <input required value={form.shipping_phone} onChange={set("shipping_phone")} placeholder="08xxxxxxxxxx" className={input} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={label}>Alamat Lengkap</label>
+                <textarea
+                  required
+                  rows={3}
+                  value={form.shipping_address}
+                  onChange={set("shipping_address")}
+                  placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan"
+                  className={input}
+                />
+              </div>
+              <div>
+                <label className={label}>Kota / Kabupaten</label>
+                <input required value={form.shipping_city} onChange={set("shipping_city")} className={input} />
+              </div>
+              <div>
+                <label className={label}>Kode Pos</label>
+                <input required inputMode="numeric" maxLength={5} value={form.shipping_postal_code} onChange={set("shipping_postal_code")} className={input} />
+              </div>
+              <div className="sm:col-span-2">
+                <label className={label}>Catatan (opsional)</label>
+                <input value={form.notes} onChange={set("notes")} placeholder="Contoh: tolong tambahkan packing kayu" className={input} />
+              </div>
+            </div>
+          </section>
+
+          <section className={`${card} p-6`}>
+            <h2 className="font-semibold">Metode Pengiriman</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {options.map((o) => (
+                <label
+                  key={o.code}
+                  className={`flex cursor-pointer items-center justify-between rounded-lg border p-4 transition ${
+                    form.shipping_option === o.code ? "border-ink bg-soft" : "border-line hover:bg-soft"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <input
+                      type="radio"
+                      name="shipping"
+                      checked={form.shipping_option === o.code}
+                      onChange={() => setForm((f) => ({ ...f, shipping_option: o.code }))}
+                      className="accent-primary"
+                    />
+                    <div>
+                      <p className="text-sm font-semibold">{o.courier} {o.service}</p>
+                      <p className="text-xs text-muted">Estimasi {o.etd}</p>
+                    </div>
+                  </div>
+                  <span className="text-sm font-semibold">{formatRupiah(o.cost)}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <aside className={`${card} h-fit p-5`}>
+          <h2 className="font-semibold">Ringkasan Pesanan</h2>
+          <ul className="mt-4 space-y-3 text-sm">
+            {cart.items.map((item) => (
+              <li key={item.id} className="flex justify-between gap-3">
+                <span className="text-muted">
+                  {item.product.name} <span className="text-ink">× {item.quantity}</span>
+                </span>
+                <span className="shrink-0 font-medium">{formatRupiah(item.product.price * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <div className="my-4 h-px bg-line" />
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted">Subtotal</span>
+              <span>{formatRupiah(cart.subtotal)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted">Ongkos kirim</span>
+              <span>{shipping ? formatRupiah(shipping.cost) : "-"}</span>
+            </div>
+          </div>
+          <div className="my-4 h-px bg-line" />
+          <div className="flex justify-between text-lg font-bold">
+            <span>Total</span>
+            <span>{formatRupiah(total)}</span>
+          </div>
+
+          {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-500/15 px-3 py-2 text-sm text-red-700 dark:text-red-300">{error}</p>}
+
+          <button type="submit" disabled={submitting || !shipping} className={`${btnPrimary} mt-5 w-full`}>
+            {submitting ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}
+            Bayar Sekarang
+          </button>
+          <p className="mt-3 text-center text-xs text-muted">
+            Pembayaran aman melalui Midtrans (Virtual Account, QRIS, e-wallet, kartu kredit).
+          </p>
+        </aside>
+      </form>
+    </div>
+  );
+}

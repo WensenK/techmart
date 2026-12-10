@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+/* Dark mode berbasis class .dark di <html> (diatur oleh ThemeToggle) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Token tema TechMart — "plasma on void"
+  Light: kertas biru pucat + aksen ungu plasma
+  Dark : biru-ungu gelap (bukan hitam pekat) + aksen ungu plasma yang lebih terang
+*/
+:root {
+  --page: #f3f4fa;
+  --surface: #ffffff;
+  --soft: #eceefa;
+  --soft-strong: #dfe2f5;
+  --line: #e0e3f0;
+  --ink: #14162b;
+  --muted: #5d6384;
+  --primary: #6343f0;
+  --primary-hover: #5233dc;
+  --primary-fg: #ffffff;
+  --signal: #0891b2; /* cyan: hanya untuk indikator "live"/tersedia */
+  --photo: #f1f2f8; /* latar tile foto produk */
+  color-scheme: light;
+}
+
+.dark {
+  --page: #0d0f1e;
+  --surface: #151931;
+  --soft: #1d2240;
+  --soft-strong: #262c52;
+  --line: #262b47;
+  --ink: #e9ebf8;
+  --muted: #9096b8;
+  --primary: #7b5cff;
+  --primary-hover: #8f75ff;
+  --primary-fg: #ffffff;
+  --signal: #22d3ee;
+  --photo: #e7e9f4; /* tetap terang agar foto berlatar putih menyatu */
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-body), ui-sans-serif, sans-serif;
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-soft-strong: var(--soft-strong);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-signal: var(--signal);
+  --color-photo: var(--photo);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+/* Sudut terpotong ala HUD — dipakai hemat: tombol utama & panel hero */
+.chamfer {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+.chamfer-lg {
+  clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
+}
+
+/* Grid halus untuk panel HUD & tile tanpa foto */
+.hud-grid {
+  --grid-line: color-mix(in oklab, var(--primary) 5%, transparent);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.dark .hud-grid {
+  --grid-line: color-mix(in oklab, var(--primary) 10%, transparent);
+}
+
+/* Baris yang bisa digeser horizontal tanpa scrollbar terlihat (menu tab) */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

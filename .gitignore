@@ -1,5 +1,23 @@
-# Object file
-*.o
+# Paket awal (tidak dipakai)
+/techmart-zip/
 
-# Ada Library Information
-*.ali
+# Rahasia & konfigurasi lokal — JANGAN di-commit
+.env
+.env.*
+!.env.example
+!.env.local.example
+
+# Dependensi & hasil build (diinstal ulang dengan composer install / npm install)
+node_modules/
+/techmart-api/vendor/
+/techmart-web/.next/
+
+# SQLite lama (proyek memakai MySQL)
+/techmart-api/database/database.sqlite
+
+# Editor & sistem
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
