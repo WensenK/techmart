@@ -30,19 +30,19 @@ class ShippingService
     /**
      * @param  Collection<int, \App\Models\CartItem>  $cartItems  dengan relasi product
      */
-    public function options(string $postalCode, Collection $cartItems): array
+    public function options(string $postalCode, Collection $cartItems, ?string $areaId = null): array
     {
         if (! $this->biteship->enabled()) {
             return self::FLAT_OPTIONS;
         }
 
-        return $this->biteship->rates($postalCode, $this->items($cartItems));
+        return $this->biteship->rates($postalCode, $this->items($cartItems), $areaId);
     }
 
     /** Cari pilihan yang dikirim pembeli. Harga selalu diambil ulang dari server, bukan dari browser. */
-    public function find(string $code, string $postalCode, Collection $cartItems): ?array
+    public function find(string $code, string $postalCode, Collection $cartItems, ?string $areaId = null): ?array
     {
-        return collect($this->options($postalCode, $cartItems))->firstWhere('code', $code);
+        return collect($this->options($postalCode, $cartItems, $areaId))->firstWhere('code', $code);
     }
 
     private function items(Collection $cartItems): array

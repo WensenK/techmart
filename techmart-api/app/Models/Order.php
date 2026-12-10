@@ -38,7 +38,7 @@ class Order extends Model
     protected $fillable = [
         'user_id', 'order_code', 'status', 'subtotal', 'shipping_cost', 'total',
         'shipping_name', 'shipping_phone', 'shipping_address', 'shipping_city',
-        'shipping_postal_code', 'courier', 'courier_service', 'courier_code', 'courier_type',
+        'shipping_postal_code', 'shipping_area_id', 'courier', 'courier_service', 'courier_code', 'courier_type',
         'tracking_number', 'tracking_provider', 'biteship_order_id', 'biteship_tracking_id',
         'biteship_status', 'tracking_synced_at', 'notes',
         'snap_token', 'snap_redirect_url', 'payment_type', 'transaction_id',

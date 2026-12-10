@@ -16,7 +16,7 @@ class DatabaseSeeder extends Seeder
 
         User::updateOrCreate(
             ['email' => 'user@techmart.test'],
-            ['name' => 'Budi Santoso', 'phone' => '081200000002', 'password' => 'password', 'role' => 'customer']
+            ['name' => 'Pelanggan Demo', 'phone' => '081200000002', 'password' => 'password', 'role' => 'customer']
         );
 
         $this->call(CatalogSeeder::class);

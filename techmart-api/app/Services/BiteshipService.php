@@ -29,20 +29,64 @@ class BiteshipService
     }
 
     /**
-     * Ongkir dari gudang ke kode pos tujuan.
+     * Cari kecamatan/kota untuk isian alamat (Biteship Maps API, GET /v1/maps/areas).
+     * Hasil disimpan 1 hari per kata kunci, karena data wilayah jarang berubah.
+     *
+     * @return array<int, array{id: string, label: string, district: ?string, city: ?string, province: ?string, postal_code: string}>
+     */
+    public function searchAreas(string $input): array
+    {
+        $input = Str::of($input)->squish()->limit(60, '')->toString();
+        $cacheKey = 'biteship:areas:'.md5(Str::lower($input));
+
+        return Cache::remember($cacheKey, now()->addDay(), function () use ($input) {
+            $response = $this->send(fn (PendingRequest $http) => $http->get('/maps/areas', [
+                'countries' => 'ID',
+                'input' => $input,
+                'type' => 'single',
+            ]));
+
+            if ($response->failed()) {
+                throw ValidationException::withMessages([
+                    'q' => 'Pencarian wilayah sedang bermasalah. '.$this->errorText($response),
+                ]);
+            }
+
+            return collect($response->json('areas', []))
+                ->filter(fn ($a) => ! empty($a['id']) && ! empty($a['postal_code']))
+                ->map(fn ($a) => [
+                    'id' => (string) $a['id'],
+                    'label' => (string) ($a['name'] ?? ''),
+                    'district' => $a['administrative_division_level_3_name'] ?? null,
+                    'city' => $a['administrative_division_level_2_name'] ?? null,
+                    'province' => $a['administrative_division_level_1_name'] ?? null,
+                    'postal_code' => str_pad((string) $a['postal_code'], 5, '0', STR_PAD_LEFT),
+                ])
+                ->values()
+                ->all();
+        });
+    }
+
+    /**
+     * Ongkir dari gudang ke tujuan. Pakai ID area Biteship bila ada (lebih tepat), selain itu kode pos.
      * Hasil disimpan 15 menit supaya checkout memakai harga yang sama dengan yang dilihat pembeli.
      *
      * @param  array<int, array{name: string, value: int, quantity: int, weight: int}>  $items
      * @return array<int, array<string, mixed>>
      */
-    public function rates(string $destinationPostalCode, array $items): array
+    public function rates(string $destinationPostalCode, array $items, ?string $destinationAreaId = null): array
     {
         $payload = [
             'origin_postal_code' => (int) config('biteship.origin.postal_code'),
-            'destination_postal_code' => (int) $destinationPostalCode,
             'couriers' => config('biteship.couriers'),
             'items' => $items,
         ];
+
+        if ($destinationAreaId) {
+            $payload['destination_area_id'] = $destinationAreaId;
+        } else {
+            $payload['destination_postal_code'] = (int) $destinationPostalCode;
+        }
 
         $cacheKey = 'biteship:rates:'.md5(json_encode($payload));
 
@@ -94,6 +138,7 @@ class BiteshipService
             'destination_contact_email' => $order->user?->email,
             'destination_address' => $order->shipping_address.', '.$order->shipping_city,
             'destination_postal_code' => (int) $order->shipping_postal_code,
+            'destination_area_id' => $order->shipping_area_id,
             'destination_note' => $order->notes,
             'courier_company' => $order->courier_code,
             'courier_type' => $order->courier_type,
@@ -185,6 +230,14 @@ class BiteshipService
             default => 'hari',
         };
 
-        return $range ? str_replace(' ', '', $range)." {$unit}" : (string) ($pricing['duration'] ?? '-');
+        if (! $range) {
+            return (string) ($pricing['duration'] ?? '-');
+        }
+
+        // "1 - 1" ditampilkan "1 hari", "2 - 3" menjadi "2-3 hari"
+        $parts = array_map('trim', explode('-', $range));
+        $text = count($parts) === 2 && $parts[0] === $parts[1] ? $parts[0] : implode('-', $parts);
+
+        return "{$text} {$unit}";
     }
 }

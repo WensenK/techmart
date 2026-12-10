@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CreditCard, LoaderCircle } from "lucide-react";
+import AreaSearch from "@/components/AreaSearch";
 import LoginRequired from "@/components/LoginRequired";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { api, errorMessage } from "@/lib/api";
 import { formatRupiah } from "@/lib/format";
 import { paySnap } from "@/lib/snap";
-import type { Order, ShippingOption } from "@/lib/types";
+import type { Area, Order, ShippingOption } from "@/lib/types";
 import { btnPrimary, card, eyebrow, input, label } from "@/lib/ui";
 
 export default function CheckoutPage() {
@@ -33,23 +34,50 @@ export default function CheckoutPage() {
   const [ratesLoading, setRatesLoading] = useState(false);
   const [ratesError, setRatesError] = useState<string | null>(null);
 
+  // Pencarian wilayah Biteship: null = belum tahu, false = tidak tersedia (API key kosong)
+  const [areaEnabled, setAreaEnabled] = useState<boolean | null>(null);
+  const [area, setArea] = useState<Area | null>(null);
+  const [manual, setManual] = useState(false);
+  const useAreaSearch = areaEnabled === true && !manual;
+
   const postal = form.shipping_postal_code;
   const postalReady = /^\d{5}$/.test(postal);
+  const areaId = useAreaSearch ? area?.id ?? null : null;
+  // Saat memakai pencarian wilayah, ongkir baru dihitung setelah wilayah dipilih
+  const canQuote = Boolean(user) && postalReady && cart.items.length > 0 && (!useAreaSearch || Boolean(areaId));
+  // Hasil ongkir lama disembunyikan begitu syaratnya tidak terpenuhi lagi
+  const shownOptions = canQuote ? options : [];
+  const shownRatesError = canQuote ? ratesError : null;
+
+  // Cek sekali apakah pencarian wilayah tersedia
+  useEffect(() => {
+    if (!user) return;
+    api<{ enabled: boolean }>("/areas")
+      .then((res) => setAreaEnabled(res.enabled))
+      .catch(() => setAreaEnabled(false));
+  }, [user]);
+
+  const chooseArea = (picked: Area | null) => {
+    setArea(picked);
+    setForm((f) => ({
+      ...f,
+      shipping_city: picked?.city ?? "",
+      shipping_postal_code: picked?.postal_code ?? "",
+    }));
+  };
 
   // Hitung ongkir setiap kode pos (5 digit) atau isi keranjang berubah
   useEffect(() => {
-    if (!user || !postalReady || cart.items.length === 0) {
-      setOptions([]);
-      setRatesError(null);
-      return;
-    }
+    if (!canQuote) return;
 
     let active = true;
     const timer = setTimeout(async () => {
       setRatesLoading(true);
       setRatesError(null);
       try {
-        const res = await api<{ data: ShippingOption[] }>(`/shipping-options?postal_code=${postal}`);
+        const params = new URLSearchParams({ postal_code: postal });
+        if (areaId) params.set("area_id", areaId);
+        const res = await api<{ data: ShippingOption[] }>(`/shipping-options?${params}`);
         if (!active) return;
         setOptions(res.data);
         // Pertahankan pilihan lama bila masih tersedia, selain itu pilih yang termurah
@@ -70,7 +98,7 @@ export default function CheckoutPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [user, postal, postalReady, cart.subtotal, cart.total_quantity, cart.items.length]);
+  }, [canQuote, postal, areaId, cart.subtotal, cart.total_quantity]);
 
   // Isi otomatis nama & HP dari akun
   useEffect(() => {
@@ -98,7 +126,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const shipping = options.find((o) => o.code === form.shipping_option);
+  const shipping = shownOptions.find((o) => o.code === form.shipping_option);
   const total = cart.subtotal + (shipping?.cost ?? 0);
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
@@ -111,7 +139,8 @@ export default function CheckoutPage() {
 
     try {
       // 1. Buat order di backend → backend membuat transaksi Snap Midtrans
-      const res = await api<{ order: Order; snap_token: string }>("/checkout", { method: "POST", body: form });
+      const body = { ...form, shipping_area_id: areaId };
+      const res = await api<{ order: Order; snap_token: string }>("/checkout", { method: "POST", body });
       const code = res.order.order_code;
 
       // 2. Buka popup pembayaran Midtrans (jika gagal dimuat, user tetap bisa bayar dari halaman pesanan)
@@ -155,25 +184,61 @@ export default function CheckoutPage() {
                   className={input}
                 />
               </div>
-              <div>
-                <label className={label}>Kota / Kabupaten</label>
-                <input required value={form.shipping_city} onChange={set("shipping_city")} className={input} />
-              </div>
-              <div>
-                <label htmlFor="postal" className={label}>Kode Pos</label>
-                <input
-                  id="postal"
-                  required
-                  inputMode="numeric"
-                  autoComplete="postal-code"
-                  maxLength={5}
-                  pattern="\d{5}"
-                  value={form.shipping_postal_code}
-                  // Ongkir dihitung dari kode pos, jadi hanya angka yang diterima
-                  onChange={(e) => setForm((f) => ({ ...f, shipping_postal_code: e.target.value.replace(/\D/g, "").slice(0, 5) }))}
-                  className={input}
-                />
-              </div>
+              {areaEnabled === null ? (
+                <p className="flex items-center gap-2 text-sm text-muted sm:col-span-2" role="status">
+                  <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> Menyiapkan pilihan wilayah...
+                </p>
+              ) : useAreaSearch ? (
+                <div className="sm:col-span-2">
+                  <AreaSearch value={area} onChange={chooseArea} />
+                  {!area && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setManual(true);
+                        chooseArea(null);
+                      }}
+                      className="mt-2 text-xs font-medium text-accent hover:underline"
+                    >
+                      Wilayah tidak ada di daftar? Isi kota dan kode pos manual
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <label htmlFor="city" className={label}>Kota / Kabupaten</label>
+                    <input id="city" required autoComplete="address-level2" value={form.shipping_city} onChange={set("shipping_city")} className={input} />
+                  </div>
+                  <div>
+                    <label htmlFor="postal" className={label}>Kode Pos</label>
+                    <input
+                      id="postal"
+                      required
+                      inputMode="numeric"
+                      autoComplete="postal-code"
+                      maxLength={5}
+                      pattern="\d{5}"
+                      value={form.shipping_postal_code}
+                      // Ongkir dihitung dari kode pos, jadi hanya angka yang diterima
+                      onChange={(e) => setForm((f) => ({ ...f, shipping_postal_code: e.target.value.replace(/\D/g, "").slice(0, 5) }))}
+                      className={input}
+                    />
+                  </div>
+                  {areaEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setManual(false);
+                        chooseArea(null);
+                      }}
+                      className="w-fit text-xs font-medium text-accent hover:underline sm:col-span-2"
+                    >
+                      Kembali ke pencarian wilayah
+                    </button>
+                  )}
+                </>
+              )}
               <div className="sm:col-span-2">
                 <label className={label}>Catatan (opsional)</label>
                 <input value={form.notes} onChange={set("notes")} placeholder="Contoh: tolong tambahkan packing kayu" className={input} />
@@ -183,19 +248,21 @@ export default function CheckoutPage() {
 
           <section className={`${card} p-6`}>
             <h2 className="font-semibold">Metode Pengiriman</h2>
-            {!postalReady ? (
+            {useAreaSearch && !area ? (
+              <p className="mt-3 text-sm text-muted">Pilih kecamatan atau kota tujuan untuk melihat kurir dan ongkos kirim.</p>
+            ) : !postalReady ? (
               <p className="mt-3 text-sm text-muted">Isi kode pos tujuan untuk melihat kurir dan ongkos kirim.</p>
             ) : ratesLoading ? (
               <p className="mt-3 flex items-center gap-2 text-sm text-muted" role="status">
                 <LoaderCircle className="h-4 w-4 animate-spin" /> Menghitung ongkir ke {postal}...
               </p>
-            ) : ratesError ? (
-              <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-300">{ratesError}</p>
-            ) : options.length === 0 ? (
+            ) : shownRatesError ? (
+              <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/15 dark:text-red-300">{shownRatesError}</p>
+            ) : shownOptions.length === 0 ? (
               <p className="mt-3 text-sm text-muted">Belum ada kurir yang melayani kode pos {postal}. Periksa kembali kode posnya.</p>
             ) : null}
-            <div className={`grid gap-3 sm:grid-cols-2 ${options.length > 0 && !ratesLoading ? "mt-4" : "hidden"}`}>
-              {options.map((o) => (
+            <div className={`grid gap-3 sm:grid-cols-2 ${shownOptions.length > 0 && !ratesLoading ? "mt-4" : "hidden"}`}>
+              {shownOptions.map((o) => (
                 <label
                   key={o.code}
                   className={`flex cursor-pointer items-center justify-between rounded-lg border p-4 transition ${

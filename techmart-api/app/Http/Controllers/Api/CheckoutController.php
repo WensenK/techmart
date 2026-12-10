@@ -30,6 +30,7 @@ class CheckoutController extends Controller
     {
         $data = $request->validate([
             'postal_code' => ['required', 'digits:5'],
+            'area_id' => ['nullable', 'string', 'max:100'],
         ], [
             'postal_code.digits' => 'Kode pos harus 5 digit.',
         ]);
@@ -41,7 +42,7 @@ class CheckoutController extends Controller
         }
 
         return response()->json([
-            'data' => $this->shipping->options($data['postal_code'], $cartItems),
+            'data' => $this->shipping->options($data['postal_code'], $cartItems, $data['area_id'] ?? null),
             'provider' => $this->shipping->provider(),
         ]);
     }
@@ -58,6 +59,7 @@ class CheckoutController extends Controller
             'shipping_address' => ['required', 'string', 'max:500'],
             'shipping_city' => ['required', 'string', 'max:100'],
             'shipping_postal_code' => ['required', 'digits:5'],
+            'shipping_area_id' => ['nullable', 'string', 'max:100'],
             'shipping_option' => ['required', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:500'],
         ], [
@@ -72,7 +74,12 @@ class CheckoutController extends Controller
         }
 
         // Harga ongkir diambil ulang di server (bukan dari browser)
-        $shipping = $this->shipping->find($data['shipping_option'], $data['shipping_postal_code'], $cartItems);
+        $shipping = $this->shipping->find(
+            $data['shipping_option'],
+            $data['shipping_postal_code'],
+            $cartItems,
+            $data['shipping_area_id'] ?? null,
+        );
 
         if (! $shipping) {
             throw ValidationException::withMessages([
@@ -131,6 +138,7 @@ class CheckoutController extends Controller
                 'shipping_address' => $data['shipping_address'],
                 'shipping_city' => $data['shipping_city'],
                 'shipping_postal_code' => $data['shipping_postal_code'],
+                'shipping_area_id' => $data['shipping_area_id'] ?? null,
                 'courier' => $shipping['courier'],
                 'courier_service' => $shipping['service'],
                 'courier_code' => $shipping['courier_code'] ?? null,

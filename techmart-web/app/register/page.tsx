@@ -48,7 +48,7 @@ function RegisterForm() {
   };
 
   const fields: { key: Field; label: string; type: string; placeholder: string; autoComplete: string }[] = [
-    { key: "name", label: "Nama Lengkap", type: "text", placeholder: "Budi Santoso", autoComplete: "name" },
+    { key: "name", label: "Nama Lengkap", type: "text", placeholder: "Nama Anda", autoComplete: "name" },
     { key: "email", label: "Email", type: "email", placeholder: "contoh@domain.com", autoComplete: "email" },
     { key: "phone", label: "Nomor Handphone", type: "tel", placeholder: "081234567890", autoComplete: "tel" },
     { key: "password", label: "Kata Sandi", type: "password", placeholder: "Minimal 8 karakter", autoComplete: "new-password" },

@@ -58,6 +58,16 @@ export type Cart = {
   subtotal: number;
 };
 
+/** Kecamatan/kota hasil pencarian Biteship Maps */
+export type Area = {
+  id: string;
+  label: string;
+  district: string | null;
+  city: string | null;
+  province: string | null;
+  postal_code: string;
+};
+
 export type ShippingOption = {
   code: string;
   courier: string;

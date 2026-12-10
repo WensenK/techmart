@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Admin\CustomerController as AdminCustomerController
 use App\Http\Controllers\Api\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Api\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Api\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Api\AreaController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\CategoryController;
@@ -44,6 +45,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/cart', [CartController::class, 'store']);
     Route::patch('/cart/{cartItem}', [CartController::class, 'update']);
     Route::delete('/cart/{cartItem}', [CartController::class, 'destroy']);
+
+    // Cari kecamatan/kota untuk alamat pengiriman (Biteship Maps)
+    Route::get('/areas', [AreaController::class, 'index'])->middleware('throttle:60,1');
 
     // Ongkir butuh isi keranjang (berat) + kode pos tujuan
     Route::get('/shipping-options', [CheckoutController::class, 'shippingOptions'])->middleware('throttle:30,1');
