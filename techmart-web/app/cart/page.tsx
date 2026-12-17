@@ -50,26 +50,26 @@ export default function CartPage() {
 
       {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className={`${card} divide-y divide-line`}>
           {cart.items.map((item) => (
-            <div key={item.id} className="flex gap-4 p-4">
+            <div key={item.id} className="flex gap-3 p-4 sm:gap-4">
               <Link href={`/products/${item.product.slug}`} className="shrink-0">
-                <ProductImage product={item.product} className="h-24 w-24" compact />
+                <ProductImage product={item.product} className="h-20 w-20 sm:h-24 sm:w-24" compact />
               </Link>
-              <div className="flex flex-1 flex-col">
+              <div className="flex min-w-0 flex-1 flex-col">
                 <span className="text-xs text-muted">{item.product.brand}</span>
                 <Link href={`/products/${item.product.slug}`} className="font-semibold hover:underline">
                   {item.product.name}
                 </Link>
                 <span className="mt-0.5 text-sm text-muted">{formatRupiah(item.product.price)}</span>
 
-                <div className="mt-auto flex items-center justify-between pt-3">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-y-2 pt-3">
                   <div className="flex items-center rounded-md border border-line">
                     <button
                       disabled={busyId === item.id || item.quantity <= 1}
                       onClick={() => run(item.id, () => update(item.id, item.quantity - 1))}
-                      className="p-2 hover:bg-soft disabled:opacity-40"
+                      className="p-3.5 hover:bg-soft sm:p-2 disabled:opacity-40"
                       aria-label="Kurangi"
                     >
                       <Minus className="h-3.5 w-3.5" />
@@ -80,19 +80,19 @@ export default function CartPage() {
                     <button
                       disabled={busyId === item.id || item.quantity >= item.product.stock}
                       onClick={() => run(item.id, () => update(item.id, item.quantity + 1))}
-                      className="p-2 hover:bg-soft disabled:opacity-40"
+                      className="p-3.5 hover:bg-soft sm:p-2 disabled:opacity-40"
                       aria-label="Tambah"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-1 items-center justify-between gap-4 sm:flex-none">
                     <span className="font-bold">{formatRupiah(item.product.price * item.quantity)}</span>
                     <button
                       disabled={busyId === item.id}
                       onClick={() => run(item.id, () => remove(item.id))}
-                      className="rounded-md p-2 text-muted hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400"
+                      className="rounded-md p-3.5 text-muted hover:bg-red-50 sm:p-2 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400"
                       aria-label="Hapus"
                     >
                       <Trash2 className="h-4 w-4" />

@@ -200,7 +200,7 @@ export default function ProductForm({ product }: { product?: AdminProduct }) {
   const err = (key: string) => errors[key]?.[0] && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{errors[key][0]}</p>;
 
   return (
-    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_320px]">
+    <form onSubmit={submit} className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
       <div className="space-y-6">
         <section className={`${card} space-y-4 p-5`}>
           <h2 className="font-semibold">Informasi Produk</h2>
@@ -209,7 +209,7 @@ export default function ProductForm({ product }: { product?: AdminProduct }) {
             <input required value={form.name} onChange={set("name")} className={input} />
             {err("name")}
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div>
               <label className={label}>Kategori</label>
               <select required value={form.category_id} onChange={set("category_id")} className={input}>
@@ -242,7 +242,7 @@ export default function ProductForm({ product }: { product?: AdminProduct }) {
 
         <section className={`${card} space-y-4 p-5`}>
           <h2 className="font-semibold">Harga & Stok</h2>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label className={label}>Harga jual (Rp)</label>
               <input required type="number" min={1000} value={form.price} onChange={set("price")} className={input} />

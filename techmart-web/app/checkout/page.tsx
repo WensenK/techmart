@@ -160,11 +160,11 @@ export default function CheckoutPage() {
       <p className={eyebrow}>Checkout</p>
       <h1 className="mt-1 text-2xl font-bold tracking-tight">Pengiriman & Pembayaran</h1>
 
-      <form onSubmit={submit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_380px]">
+      <form onSubmit={submit} className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_380px]">
         <div className="space-y-6">
-          <section className={`${card} p-6`}>
+          <section className={`${card} p-4 sm:p-6`}>
             <h2 className="font-semibold">Alamat Pengiriman</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className={label}>Nama Penerima</label>
                 <input required value={form.shipping_name} onChange={set("shipping_name")} className={input} />
@@ -198,7 +198,7 @@ export default function CheckoutPage() {
                         setManual(true);
                         chooseArea(null);
                       }}
-                      className="mt-2 text-xs font-medium text-accent hover:underline"
+                      className="mt-2 py-2 text-left text-xs font-medium text-accent hover:underline"
                     >
                       Wilayah tidak ada di daftar? Isi kota dan kode pos manual
                     </button>
@@ -232,7 +232,7 @@ export default function CheckoutPage() {
                         setManual(false);
                         chooseArea(null);
                       }}
-                      className="w-fit text-xs font-medium text-accent hover:underline sm:col-span-2"
+                      className="w-fit py-2 text-left text-xs font-medium text-accent hover:underline sm:col-span-2"
                     >
                       Kembali ke pencarian wilayah
                     </button>
@@ -246,7 +246,7 @@ export default function CheckoutPage() {
             </div>
           </section>
 
-          <section className={`${card} p-6`}>
+          <section className={`${card} p-4 sm:p-6`}>
             <h2 className="font-semibold">Metode Pengiriman</h2>
             {useAreaSearch && !area ? (
               <p className="mt-3 text-sm text-muted">Pilih kecamatan atau kota tujuan untuk melihat kurir dan ongkos kirim.</p>
@@ -261,11 +261,11 @@ export default function CheckoutPage() {
             ) : shownOptions.length === 0 ? (
               <p className="mt-3 text-sm text-muted">Belum ada kurir yang melayani kode pos {postal}. Periksa kembali kode posnya.</p>
             ) : null}
-            <div className={`grid gap-3 sm:grid-cols-2 ${shownOptions.length > 0 && !ratesLoading ? "mt-4" : "hidden"}`}>
+            <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${shownOptions.length > 0 && !ratesLoading ? "mt-4" : "hidden"}`}>
               {shownOptions.map((o) => (
                 <label
                   key={o.code}
-                  className={`flex cursor-pointer items-center justify-between rounded-lg border p-4 transition ${
+                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-lg border p-4 transition ${
                     form.shipping_option === o.code ? "border-ink bg-soft" : "border-line hover:bg-soft"
                   }`}
                 >
@@ -282,7 +282,7 @@ export default function CheckoutPage() {
                       <p className="text-xs text-muted">Estimasi {o.etd}</p>
                     </div>
                   </div>
-                  <span className="text-sm font-semibold">{formatRupiah(o.cost)}</span>
+                  <span className="shrink-0 text-sm font-semibold">{formatRupiah(o.cost)}</span>
                 </label>
               ))}
             </div>

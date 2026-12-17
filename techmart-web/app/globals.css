@@ -106,6 +106,52 @@ h3 {
   display: none;
 }
 
+@media (width < 40rem) {
+  /* Ujung kanan memudar: tanda menu masih bisa digeser */
+  .fade-edge {
+    mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
+  }
+}
+
+/* Tabel admin di layar sempit: tiap baris menjadi blok, judul kolom diambil dari data-label */
+@media (width < 48rem) {
+  .stack-table {
+    min-width: 0;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tr {
+    display: block;
+    padding: 0.75rem 1rem;
+  }
+  .stack-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.25rem 0;
+    text-align: right;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .stack-table td:first-child {
+    display: block;
+    text-align: left;
+  }
+  .stack-table td[colspan] {
+    padding: 2rem 0;
+    text-align: center;
+  }
+  .stack-table td:last-child:not([data-label], [colspan]) {
+    justify-content: flex-end;
+  }
+}
+
 /* Pakai --accent: hijau toksik terlalu pucat sebagai cincin fokus di atas putih */
 :focus-visible {
   outline: 2px solid var(--accent);

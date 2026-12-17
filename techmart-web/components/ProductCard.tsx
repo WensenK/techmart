@@ -12,7 +12,7 @@ export default function ProductCard({ product }: { product: Product }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className={`group relative flex flex-col rounded-xl border border-line bg-surface p-3 outline-none transition duration-200 ease-out ${
+      className={`group relative flex flex-col rounded-xl border border-line bg-surface p-2 outline-none sm:p-3 transition duration-200 ease-out ${
         soldOut
           ? "hover:border-muted/40 focus-visible:border-primary"
           : // Terangkat + bingkai & bayangan hijau tipis saat di-hover atau difokus keyboard (penanda kartu aktif)
@@ -54,10 +54,10 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <div className="mt-auto pt-3">
-          <p className={`font-display text-lg font-bold leading-none ${soldOut ? "text-muted" : "text-ink"}`}>
+          <p className={`font-display text-base font-bold leading-none sm:text-lg ${soldOut ? "text-muted" : "text-ink"}`}>
             {formatRupiah(product.price)}
           </p>
-          <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-x-2 text-xs">
             {discount && !soldOut ? (
               <span className="text-muted line-through">{formatRupiah(product.compare_price!)}</span>
             ) : (

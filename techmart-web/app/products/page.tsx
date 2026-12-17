@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
-import CatalogFilters from "@/components/CatalogFilters";
+import CatalogFilters, { FilterPanel } from "@/components/CatalogFilters";
 import ProductCard from "@/components/ProductCard";
 import SortSelect from "@/components/SortSelect";
 import { serverGet } from "@/lib/api";
@@ -33,6 +33,8 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
   const activeCategory = categories?.data.find((c) => c.slug === current.category);
   const title = activeCategory?.name ?? "Semua Produk";
 
+  const activeFilters = ["category", "brand", "in_stock"].filter((k) => current[k]).length + (current.min_price || current.max_price ? 1 : 0);
+
   return (
     <div>
       <p className={eyebrow}>Katalog Produk</p>
@@ -40,8 +42,10 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
         {current.q ? <>Hasil pencarian &ldquo;{current.q}&rdquo;</> : title}
       </h1>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
-        <CatalogFilters key={qs} categories={categories?.data ?? []} brands={brands?.data ?? []} current={current} />
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:gap-6 lg:grid-cols-[260px_1fr]">
+        <FilterPanel active={activeFilters} total={products?.total ?? 0}>
+          <CatalogFilters key={qs} categories={categories?.data ?? []} brands={brands?.data ?? []} current={current} />
+        </FilterPanel>
 
         <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -65,7 +69,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
               <p className="text-sm text-muted">Coba kata kunci lain atau reset filter.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
               {products?.data.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           )}
@@ -92,7 +96,7 @@ function Pagination({ current, page, last }: { current: Record<string, string>; 
         <Link
           key={p}
           href={href(p)}
-          className={`flex h-9 min-w-9 items-center justify-center rounded-md px-3 text-sm font-medium ${
+          className={`flex h-11 min-w-11 items-center justify-center rounded-md px-3 text-sm font-medium sm:h-9 sm:min-w-9 ${
             p === page ? "bg-primary text-primary-fg" : "border border-line bg-surface hover:bg-soft"
           }`}
         >

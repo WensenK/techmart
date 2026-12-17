@@ -50,7 +50,7 @@ export default function AdminCustomersPage() {
       {error && <p className="mb-4 rounded-md bg-red-50 dark:bg-red-500/15 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       <div className={`${card} overflow-x-auto`}>
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="stack-table w-full min-w-[640px] text-sm">
           <thead className="border-b border-line bg-soft/50">
             <tr>
               <th className={th}>Pelanggan</th>
@@ -70,10 +70,10 @@ export default function AdminCustomersPage() {
                     <p className="font-semibold">{c.name}</p>
                     <p className="text-xs text-muted">{c.email}</p>
                   </td>
-                  <td className={td}>{c.phone ?? "-"}</td>
-                  <td className={td}>{formatDate(c.created_at)}</td>
-                  <td className={`${td} text-right`}>{c.orders_count}</td>
-                  <td className={`${td} text-right font-semibold`}>{formatRupiah(Number(c.total_spent ?? 0))}</td>
+                  <td data-label="No. HP" className={td}>{c.phone ?? "-"}</td>
+                  <td data-label="Terdaftar" className={td}>{formatDate(c.created_at)}</td>
+                  <td data-label="Pesanan" className={`${td} text-right`}>{c.orders_count}</td>
+                  <td data-label="Total belanja" className={`${td} text-right font-semibold`}>{formatRupiah(Number(c.total_spent ?? 0))}</td>
                 </tr>
               ))
             ) : (

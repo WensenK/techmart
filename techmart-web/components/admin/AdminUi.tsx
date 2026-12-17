@@ -49,7 +49,7 @@ export function Pager({
         <button
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
-          className="rounded-md border border-line bg-surface p-2 hover:bg-soft disabled:opacity-40"
+          className="rounded-md border border-line bg-surface p-3.5 hover:bg-soft disabled:opacity-40 sm:p-2"
           aria-label="Sebelumnya"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -57,7 +57,7 @@ export function Pager({
         <button
           disabled={page >= lastPage}
           onClick={() => onChange(page + 1)}
-          className="rounded-md border border-line bg-surface p-2 hover:bg-soft disabled:opacity-40"
+          className="rounded-md border border-line bg-surface p-3.5 hover:bg-soft disabled:opacity-40 sm:p-2"
           aria-label="Berikutnya"
         >
           <ChevronRight className="h-4 w-4" />

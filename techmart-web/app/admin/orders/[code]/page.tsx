@@ -72,7 +72,7 @@ export default function AdminOrderDetailPage() {
 
   return (
     <div className="max-w-5xl">
-      <Link href="/admin/orders" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink">
+      <Link href="/admin/orders" className="mb-1 inline-flex items-center gap-1 py-3 text-sm text-muted sm:mb-4 sm:py-0 hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> Semua pesanan
       </Link>
 
@@ -82,7 +82,7 @@ export default function AdminOrderDetailPage() {
         action={
           <div className="flex items-center gap-2">
             <StatusBadge status={order.status} />
-            <button onClick={load} disabled={busy !== null} className="rounded-md p-2 text-muted hover:bg-soft hover:text-ink" title="Muat ulang" aria-label="Muat ulang status pesanan">
+            <button onClick={load} disabled={busy !== null} className="rounded-md p-3.5 text-muted sm:p-2 hover:bg-soft hover:text-ink" title="Muat ulang" aria-label="Muat ulang status pesanan">
               <RefreshCw className={`h-4 w-4 ${busy === "refresh" ? "animate-spin" : ""}`} />
             </button>
           </div>
@@ -91,7 +91,7 @@ export default function AdminOrderDetailPage() {
 
       {error && <p className="mb-4 rounded-md bg-red-50 dark:bg-red-500/15 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
           {/* Panel aksi sesuai status */}
           <section className={`${card} p-5`}>
@@ -202,7 +202,7 @@ export default function AdminOrderDetailPage() {
           </section>
 
           <section className={`${card} p-5`}>
-            <div className="mb-5 flex items-center justify-between">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-semibold">Riwayat & Tracking</h2>
               {order.tracking_number && (
                 <Link href={`/lacak?resi=${order.tracking_number}`} target="_blank" className="text-xs font-medium hover:underline">
@@ -222,7 +222,7 @@ export default function AdminOrderDetailPage() {
                     <p className="font-medium">{item.product_name}</p>
                     <p className="text-xs text-muted">SKU {item.product_sku} · {item.quantity} × {formatRupiah(item.price)}</p>
                   </div>
-                  <span className="font-semibold">{formatRupiah(item.subtotal)}</span>
+                  <span className="shrink-0 font-semibold">{formatRupiah(item.subtotal)}</span>
                 </li>
               ))}
             </ul>

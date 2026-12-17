@@ -49,11 +49,11 @@ export default function AddToCart({ product }: { product: Product }) {
       <div className="flex items-center gap-4">
         <span className="text-sm font-medium">Jumlah</span>
         <div className="flex items-center rounded-md border border-line bg-surface">
-          <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-2.5 hover:bg-soft" aria-label="Kurangi">
+          <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="p-3.5 hover:bg-soft sm:p-2.5" aria-label="Kurangi">
             <Minus className="h-4 w-4" />
           </button>
           <span className="w-10 text-center text-sm font-semibold">{qty}</span>
-          <button onClick={() => setQty((q) => Math.min(product.stock, q + 1))} className="p-2.5 hover:bg-soft" aria-label="Tambah">
+          <button onClick={() => setQty((q) => Math.min(product.stock, q + 1))} className="p-3.5 hover:bg-soft sm:p-2.5" aria-label="Tambah">
             <Plus className="h-4 w-4" />
           </button>
         </div>

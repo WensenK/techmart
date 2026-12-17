@@ -42,7 +42,7 @@ export default function OrdersPage() {
         <div className="mt-6 space-y-3">
           {orders!.map((o) => (
             <Link key={o.id} href={`/orders/${o.order_code}`} className={`${card} flex items-center gap-4 p-4 transition hover:shadow-md`}>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{o.order_code}</span>
                   <StatusBadge status={o.status} />
@@ -50,9 +50,10 @@ export default function OrdersPage() {
                 <p className="mt-1 text-sm text-muted">
                   {formatDate(o.created_at)} · {o.items_count} produk
                 </p>
+                <p className="mt-1 font-bold sm:hidden">{formatRupiah(o.total)}</p>
               </div>
-              <span className="font-bold">{formatRupiah(o.total)}</span>
-              <ChevronRight className="h-4 w-4 text-muted" />
+              <span className="hidden font-bold sm:block">{formatRupiah(o.total)}</span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
             </Link>
           ))}
         </div>

@@ -39,12 +39,12 @@ function SearchBar() {
         value={q}
         onChange={(e) => setQ(e.target.value)}
         placeholder="Cari laptop, smartphone, aksesoris..."
-        className="w-full rounded-md bg-soft py-2 pl-9 pr-10 text-sm outline-none placeholder:text-muted focus:bg-surface focus:ring-1 focus:ring-ink/20"
+        className="w-full rounded-md bg-soft py-2.5 pl-9 pr-12 text-base outline-none placeholder:text-sm placeholder:text-muted focus:bg-surface focus:ring-1 focus:ring-ink/20 sm:py-2 sm:text-sm"
       />
       <Link
         href="/products"
         title="Filter produk"
-        className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:bg-surface hover:text-ink"
+        className="absolute right-0 top-0 flex h-full w-11 items-center justify-center rounded text-muted hover:bg-surface hover:text-ink"
       >
         <SlidersHorizontal className="h-4 w-4" />
       </Link>
@@ -65,12 +65,12 @@ function NavTabs() {
   };
 
   return (
-    <nav className="no-scrollbar flex gap-1 overflow-x-auto">
+    <nav className="no-scrollbar fade-edge -mr-4 flex gap-1 overflow-x-auto pr-8 sm:mr-0 sm:pr-0">
       {TABS.map((tab) => (
         <Link
           key={tab.label}
           href={tab.href}
-          className={`whitespace-nowrap rounded-md px-4 py-1.5 text-sm font-medium transition ${
+          className={`whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-medium transition sm:px-4 sm:py-1.5 ${
             isActive(tab) ? "bg-primary text-primary-fg" : "text-ink hover:bg-soft"
           }`}
         >
@@ -99,7 +99,7 @@ function UserMenu() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex h-9 w-9 items-center justify-center rounded-md bg-primary text-primary-fg transition hover:bg-primary-hover"
+        className="flex h-11 w-11 items-center justify-center rounded-md bg-primary text-primary-fg transition hover:bg-primary-hover sm:h-9 sm:w-9"
         aria-label="Menu akun"
       >
         <User className="h-4 w-4" />
@@ -117,7 +117,7 @@ function UserMenu() {
                 <Link
                   href="/admin"
                   onClick={() => setOpen(false)}
-                  className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium hover:bg-soft"
+                  className="mt-1 flex items-center gap-2 rounded-md px-3 py-3 text-sm sm:py-2 font-medium hover:bg-soft"
                 >
                   <LayoutDashboard className="h-4 w-4" /> Dashboard Admin
                 </Link>
@@ -125,7 +125,7 @@ function UserMenu() {
               <Link
                 href="/orders"
                 onClick={() => setOpen(false)}
-                className="mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-soft"
+                className="mt-1 flex items-center gap-2 rounded-md px-3 py-3 text-sm sm:py-2 hover:bg-soft"
               >
                 <Package className="h-4 w-4" /> Pesanan Saya
               </Link>
@@ -135,17 +135,17 @@ function UserMenu() {
                   await logout();
                   router.push("/");
                 }}
-                className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15"
+                className="flex w-full items-center gap-2 rounded-md px-3 py-3 text-sm sm:py-2 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/15"
               >
                 <LogOut className="h-4 w-4" /> Keluar
               </button>
             </>
           ) : (
             <>
-              <Link href="/login" onClick={() => setOpen(false)} className="block rounded-md px-3 py-2 text-sm hover:bg-soft">
+              <Link href="/login" onClick={() => setOpen(false)} className="block rounded-md px-3 py-3 text-sm sm:py-2 hover:bg-soft">
                 Masuk
               </Link>
-              <Link href="/register" onClick={() => setOpen(false)} className="block rounded-md px-3 py-2 text-sm hover:bg-soft">
+              <Link href="/register" onClick={() => setOpen(false)} className="block rounded-md px-3 py-3 text-sm sm:py-2 hover:bg-soft">
                 Daftar Akun Baru
               </Link>
             </>
@@ -160,20 +160,21 @@ export default function Navbar() {
   const { cart } = useCart();
 
   return (
+    <>
     <header className="sticky top-0 z-40 border-b border-line bg-surface/85 backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex h-16 items-center gap-4">
+        <div className="flex h-16 items-center gap-3 sm:gap-4">
           <Logo />
           <div className="hidden flex-1 sm:block">
             <Suspense>
               <SearchBar />
             </Suspense>
           </div>
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             <ThemeToggle />
             <Link
               href="/cart"
-              className="relative flex h-9 w-9 items-center justify-center rounded-md bg-soft text-ink"
+              className="relative flex h-11 w-11 items-center justify-center rounded-md bg-soft text-ink sm:h-9 sm:w-9"
               aria-label="Keranjang"
             >
               <ShoppingCart className="h-4 w-4" />
@@ -187,18 +188,21 @@ export default function Navbar() {
           </div>
         </div>
 
-        <div className="pb-3 sm:hidden">
-          <Suspense>
-            <SearchBar />
-          </Suspense>
-        </div>
-
-        <div className="pb-3">
+        <div className="hidden pb-3 sm:block">
           <Suspense>
             <NavTabs />
           </Suspense>
         </div>
       </div>
     </header>
+
+    {/* Ponsel: pencarian dan menu ikut tergulir, jadi yang menempel di atas hanya satu baris */}
+    <div className="space-y-2 border-b border-line bg-surface px-4 py-2 sm:hidden">
+      <Suspense>
+        <SearchBar />
+        <NavTabs />
+      </Suspense>
+    </div>
+    </>
   );
 }

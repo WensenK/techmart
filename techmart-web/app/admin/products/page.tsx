@@ -85,13 +85,13 @@ export default function AdminProductsPage() {
             className={`${input} bg-surface pl-9 ring-1 ring-line`}
           />
         </form>
-        <select value={filters.category_id} onChange={(e) => change("category_id", e.target.value)} className="rounded-md border border-line bg-surface px-3 py-2 text-sm">
+        <select value={filters.category_id} onChange={(e) => change("category_id", e.target.value)} className="rounded-md border border-line bg-surface px-3 py-2.5 text-base sm:py-2 sm:text-sm">
           <option value="">Semua kategori</option>
           {categories.map((c) => (
             <option key={c.id} value={c.id}>{c.name}</option>
           ))}
         </select>
-        <select value={filters.status} onChange={(e) => change("status", e.target.value)} className="rounded-md border border-line bg-surface px-3 py-2 text-sm">
+        <select value={filters.status} onChange={(e) => change("status", e.target.value)} className="rounded-md border border-line bg-surface px-3 py-2.5 text-base sm:py-2 sm:text-sm">
           <option value="">Semua status</option>
           <option value="active">Aktif</option>
           <option value="inactive">Nonaktif</option>
@@ -103,7 +103,7 @@ export default function AdminProductsPage() {
       {error && <p className="mb-4 rounded-md bg-red-50 dark:bg-red-500/15 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       <div className={`${card} overflow-x-auto`}>
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="stack-table w-full min-w-[760px] text-sm">
           <thead className="border-b border-line bg-soft/50">
             <tr>
               <th className={th}>Produk</th>
@@ -129,23 +129,23 @@ export default function AdminProductsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className={td}>{p.category?.name}</td>
-                  <td className={`${td} text-right font-medium`}>{formatRupiah(p.price)}</td>
-                  <td className={`${td} text-right`}>
+                  <td data-label="Kategori" className={td}>{p.category?.name}</td>
+                  <td data-label="Harga" className={`${td} text-right font-medium`}>{formatRupiah(p.price)}</td>
+                  <td data-label="Stok" className={`${td} text-right`}>
                     <span className={p.stock === 0 ? "font-semibold text-red-600 dark:text-red-400" : p.stock <= 5 ? "font-semibold text-amber-600 dark:text-amber-400" : ""}>{p.stock}</span>
                   </td>
-                  <td className={td}>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${p.is_active ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300"}`}>
+                  <td data-label="Status" className={`${td} max-md:gap-1`}>
+                    <span className={`rounded-full max-md:ml-auto px-2 py-0.5 text-xs font-semibold ${p.is_active ? "bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300" : "bg-neutral-100 dark:bg-white/10 text-neutral-600 dark:text-neutral-300"}`}>
                       {p.is_active ? "Aktif" : "Nonaktif"}
                     </span>
                     {p.is_featured && <span className="ml-1 rounded-full bg-soft px-2 py-0.5 text-xs font-semibold">Unggulan</span>}
                   </td>
                   <td className={`${td} text-right`}>
                     <div className="flex justify-end gap-1">
-                      <Link href={`/admin/products/${p.id}`} className="rounded-md p-2 text-muted hover:bg-soft hover:text-ink" title="Edit">
+                      <Link href={`/admin/products/${p.id}`} className="rounded-md p-3.5 text-muted md:p-2 hover:bg-soft hover:text-ink" title="Edit">
                         <Pencil className="h-4 w-4" />
                       </Link>
-                      <button onClick={() => remove(p)} className="rounded-md p-2 text-muted hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400" title="Hapus">
+                      <button onClick={() => remove(p)} className="rounded-md p-3.5 text-muted md:p-2 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400" title="Hapus">
                         <Trash2 className="h-4 w-4" />
                       </button>
                     </div>

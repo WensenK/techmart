@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { SlidersHorizontal } from "lucide-react";
 import type { Category } from "@/lib/types";
 import { btnPrimary, btnSecondary, card, input } from "@/lib/ui";
 
@@ -21,6 +22,43 @@ export function buildUrl(current: Record<string, string>, changes: Record<string
   params.delete("page");
   const qs = params.toString();
   return qs ? `/products?${qs}` : "/products";
+}
+
+/**
+ * Di bawah lg filter tertutup supaya produk langsung terlihat.
+ * Dipisah dari CatalogFilters karena komponen itu dibuat ulang setiap filter berubah,
+ * sedangkan panel harus tetap terbuka selagi memilih beberapa merek.
+ */
+export function FilterPanel({ active, total, children }: { active: number; total: number; children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-controls="filter-produk"
+        className={`${btnSecondary} w-full lg:hidden`}
+      >
+        <SlidersHorizontal className="h-4 w-4" aria-hidden />
+        {open ? "Tutup filter" : active > 0 ? `Filter (${active} aktif)` : "Filter"}
+      </button>
+      <div id="filter-produk" className={open ? "mt-3 lg:mt-0" : "hidden lg:block"}>
+        {children}
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(false);
+            window.scrollTo({ top: 0 });
+          }}
+          className={`${btnSecondary} mt-3 w-full lg:hidden`}
+        >
+          Lihat {total} produk
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function CatalogFilters({ categories, brands, current }: Props) {
@@ -58,9 +96,9 @@ export default function CatalogFilters({ categories, brands, current }: Props) {
       {brands.length > 0 && (
         <div>
           <p className="mb-2 text-sm font-semibold">Merek</p>
-          <div className="space-y-2">
+          <div className="grid grid-cols-2 gap-x-4 lg:grid-cols-1 lg:gap-y-2">
             {brands.map((b) => (
-              <label key={b} className="flex cursor-pointer items-center gap-2 text-sm">
+              <label key={b} className="flex cursor-pointer items-center gap-2 py-3 text-sm lg:py-0">
                 <input
                   type="checkbox"
                   checked={selectedBrands.includes(b)}
@@ -88,7 +126,7 @@ export default function CatalogFilters({ categories, brands, current }: Props) {
         </div>
       </form>
 
-      <label className="flex cursor-pointer items-center gap-2 text-sm">
+      <label className="flex cursor-pointer items-center gap-2 py-3 text-sm lg:py-0">
         <input
           type="checkbox"
           checked={current.in_stock === "1"}
@@ -118,7 +156,7 @@ function FilterOption({ active, onClick, children }: { active: boolean; onClick:
     <button
       type="button"
       onClick={onClick}
-      className={`flex w-full items-center rounded-md px-3 py-2 text-left text-sm transition ${
+      className={`flex w-full items-center rounded-md px-3 py-3 text-left lg:py-2 text-sm transition ${
         active ? "bg-primary text-primary-fg" : "hover:bg-soft"
       }`}
     >

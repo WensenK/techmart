@@ -47,12 +47,12 @@ function OrdersTable() {
     <div>
       <PageHeader label="Transaksi" title="Pesanan" description="Proses pembayaran masuk, kirim paket, dan pantau tracking." />
 
-      <div className="no-scrollbar mb-4 flex gap-1 overflow-x-auto">
+      <div className="no-scrollbar fade-edge mb-4 flex gap-1 overflow-x-auto">
         {TABS.map((t) => (
           <button
             key={t || "all"}
             onClick={() => router.push(t ? `/admin/orders?status=${t}` : "/admin/orders")}
-            className={`whitespace-nowrap rounded-md px-3 py-1.5 text-sm font-medium ${
+            className={`whitespace-nowrap rounded-md px-3 py-2.5 text-sm font-medium sm:py-1.5 ${
               status === t ? "bg-primary text-primary-fg" : "bg-surface text-ink ring-1 ring-line hover:bg-soft"
             }`}
           >
@@ -75,7 +75,7 @@ function OrdersTable() {
       {error && <p className="mb-4 rounded-md bg-red-50 dark:bg-red-500/15 p-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       <div className={`${card} overflow-x-auto`}>
-        <table className="w-full min-w-[760px] text-sm">
+        <table className="stack-table w-full min-w-[760px] text-sm">
           <thead className="border-b border-line bg-soft/50">
             <tr>
               <th className={th}>Pesanan</th>
@@ -97,16 +97,20 @@ function OrdersTable() {
                     </Link>
                     <p className="text-xs text-muted">{formatDate(o.created_at)} · {o.items_count} produk</p>
                   </td>
-                  <td className={td}>
-                    <p className="font-medium">{o.shipping_name}</p>
-                    <p className="text-xs text-muted">{o.user?.email}</p>
+                  <td data-label="Pelanggan" className={td}>
+                    <div className="min-w-0">
+                      <p className="font-medium">{o.shipping_name}</p>
+                      <p className="truncate text-xs text-muted">{o.user?.email}</p>
+                    </div>
                   </td>
-                  <td className={td}><StatusBadge status={o.status} /></td>
-                  <td className={td}>
-                    <p>{o.courier} {o.courier_service}</p>
-                    <p className="font-mono text-xs text-muted">{o.tracking_number ?? "-"}</p>
+                  <td data-label="Status" className={td}><StatusBadge status={o.status} /></td>
+                  <td data-label="Pengiriman" className={td}>
+                    <div>
+                      <p>{o.courier} {o.courier_service}</p>
+                      <p className="font-mono text-xs text-muted">{o.tracking_number ?? "-"}</p>
+                    </div>
                   </td>
-                  <td className={`${td} text-right font-semibold`}>{formatRupiah(o.total)}</td>
+                  <td data-label="Total" className={`${td} text-right font-semibold`}>{formatRupiah(o.total)}</td>
                 </tr>
               ))
             ) : (

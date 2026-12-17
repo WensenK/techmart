@@ -28,9 +28,9 @@ export default async function HomePage() {
   const grid = rest.length >= 4 ? rest.slice(0, Math.floor(rest.length / 4) * 4) : rest;
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-12 sm:space-y-16">
       {/* Hero */}
-      <section className="grid items-center gap-10 pt-2 lg:grid-cols-[1.1fr_1fr]">
+      <section className="grid grid-cols-1 items-center gap-10 pt-2 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className={eyebrow}>Laptop, smartphone & gaming gear bergaransi resmi</p>
           <h1 className="mt-4 text-4xl font-bold leading-[1.05] sm:text-5xl xl:text-6xl">
@@ -65,7 +65,7 @@ export default async function HomePage() {
       {/* Kategori */}
       <section id="kategori" className="scroll-mt-32">
         <h2 className="text-2xl font-bold sm:text-3xl">Belanja per kategori</h2>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {(categories?.data ?? []).map((cat) => {
             const Icon = categoryIcon(cat.icon ?? cat.slug);
             return (
@@ -95,11 +95,11 @@ export default async function HomePage() {
         <section>
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-bold sm:text-3xl">Pilihan minggu ini</h2>
-            <Link href="/products" className="flex shrink-0 items-center gap-1 text-sm font-medium text-accent hover:underline">
-              Lihat semua produk <ChevronRight className="h-4 w-4" />
+            <Link href="/products" className="flex shrink-0 items-center gap-1 py-2 text-sm font-medium text-accent hover:underline">
+              Lihat semua<span className="hidden sm:inline"> produk</span> <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
             {grid.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
@@ -127,7 +127,7 @@ function SpotlightPanel({ product }: { product: Product }) {
           </span>
         </div>
 
-        <div className="mt-4 grid gap-5 sm:grid-cols-[1fr_1.1fr] sm:items-center">
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[1fr_1.1fr] sm:items-center">
           <ProductImage product={product} className="mx-auto aspect-square w-full max-w-64 sm:max-w-none" />
 
           <div>
@@ -146,7 +146,7 @@ function SpotlightPanel({ product }: { product: Product }) {
               </dl>
             )}
 
-            <div className="mt-5 flex items-end justify-between gap-3">
+            <div className="mt-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <p className="font-display text-2xl font-bold leading-none">{formatRupiah(product.price)}</p>
                 {discount && (

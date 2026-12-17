@@ -62,7 +62,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       onClick={cycle}
       title={`${label} (klik untuk ganti)`}
       aria-label={`Tema: ${label}. Klik untuk ganti.`}
-      className={`flex h-9 w-9 items-center justify-center rounded-md bg-soft text-ink transition hover:bg-soft-strong ${className}`}
+      className={`flex h-11 w-11 items-center justify-center rounded-md bg-soft text-ink transition hover:bg-soft-strong sm:h-9 sm:w-9 ${className}`}
     >
       {/* Ikon baru dirender setelah mount agar tidak beda dengan HTML server */}
       {theme ? <Icon className="h-4 w-4" /> : <span className="h-4 w-4" />}

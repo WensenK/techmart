@@ -52,7 +52,7 @@ export default function AdminDashboardPage() {
       <PageHeader label="Ringkasan" title="Dashboard" description="Pantau penjualan dan pesanan yang perlu ditindaklanjuti." />
 
       {/* Angka utama */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map(({ label, value, sub, icon: Icon }) => (
           <div key={label} className={`${card} p-5`}>
             <div className="flex items-center justify-between">
@@ -80,7 +80,7 @@ export default function AdminDashboardPage() {
       )}
 
       {/* Perlu tindakan */}
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {actions.map(({ label, count, status, icon: Icon, hint }) => (
           <Link
             key={status}
@@ -100,7 +100,7 @@ export default function AdminDashboardPage() {
         ))}
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
         <section className={`${card} p-5`}>
           <h2 className="font-semibold">Pendapatan 7 hari terakhir</h2>
           <p className="text-sm text-muted">Total {formatRupiah(weekRevenue)} dari pesanan yang sudah dibayar</p>
@@ -127,13 +127,13 @@ export default function AdminDashboardPage() {
         </section>
       </div>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1fr_360px]">
         <section className={`${card} overflow-hidden`}>
           <div className="flex items-center justify-between p-5 pb-3">
             <h2 className="font-semibold">Pesanan terbaru</h2>
             <Link href="/admin/orders" className="text-sm font-medium hover:underline">Lihat semua</Link>
           </div>
-          <table className="w-full text-sm">
+          <table className="stack-table w-full text-sm">
             <tbody className="divide-y divide-line">
               {data.recent_orders.map((o) => (
                 <tr key={o.id} className="hover:bg-soft/50">
@@ -141,12 +141,12 @@ export default function AdminDashboardPage() {
                     <Link href={`/admin/orders/${o.order_code}`} className="font-medium hover:underline">{o.order_code}</Link>
                     <p className="text-xs text-muted">{o.user?.name ?? "-"} · {formatDate(o.created_at)}</p>
                   </td>
-                  <td className="px-5 py-3"><StatusBadge status={o.status} /></td>
-                  <td className="px-5 py-3 text-right font-semibold">{formatRupiah(o.total)}</td>
+                  <td data-label="Status" className="px-5 py-3"><StatusBadge status={o.status} /></td>
+                  <td data-label="Total" className="px-5 py-3 text-right font-semibold">{formatRupiah(o.total)}</td>
                 </tr>
               ))}
               {data.recent_orders.length === 0 && (
-                <tr><td className="px-5 py-8 text-center text-muted">Belum ada pesanan.</td></tr>
+                <tr><td colSpan={3} className="px-5 py-8 text-center text-muted">Belum ada pesanan.</td></tr>
               )}
             </tbody>
           </table>

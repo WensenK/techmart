@@ -52,25 +52,36 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
 
+  const signOut = async () => {
+    await logout();
+    router.push("/login");
+  };
+
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
       {/* Sidebar (desktop) / bar atas (mobile) */}
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
-        <div className="flex h-16 items-center gap-2.5 px-5">
+        <div className="flex h-16 items-center gap-2 px-4 lg:px-5">
           <span className="chamfer flex h-8 w-8 items-center justify-center bg-primary font-display text-base font-bold text-primary-fg">T</span>
           <div className="flex-1 leading-tight">
             <p className="font-display text-base font-bold tracking-wide">TECHMART</p>
             <p className="text-[11px] text-muted">Admin Panel</p>
           </div>
           <ThemeToggle />
+          <Link href="/" aria-label="Lihat toko" className="flex h-11 w-11 items-center justify-center rounded-md bg-soft lg:hidden">
+            <Store className="h-4 w-4" />
+          </Link>
+          <button onClick={signOut} aria-label="Keluar" className="flex h-11 w-11 items-center justify-center rounded-md bg-soft lg:hidden">
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
 
-        <nav className="no-scrollbar flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0">
+        <nav className="grid grid-cols-5 gap-1 px-2 pb-2 lg:flex lg:flex-1 lg:flex-col lg:px-3 lg:pb-0">
           {MENU.map(({ href, label, icon: Icon, exact }) => (
             <Link
               key={href}
               href={href}
-              className={`flex shrink-0 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition ${
+              className={`flex min-w-0 flex-col items-center gap-1 rounded-md px-1 py-2 text-[11px] font-medium sm:text-sm lg:flex-row lg:gap-3 lg:px-3 transition ${
                 isActive(href, exact) ? "bg-primary text-primary-fg" : "text-ink hover:bg-soft"
               }`}
             >
@@ -89,10 +100,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               <p className="truncate text-xs text-muted">{user.email}</p>
             </div>
             <button
-              onClick={async () => {
-                await logout();
-                router.push("/login");
-              }}
+              onClick={signOut}
               className="rounded p-1.5 text-muted hover:bg-surface hover:text-red-600 dark:hover:text-red-400"
               title="Keluar"
             >

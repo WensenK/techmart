@@ -97,7 +97,7 @@ export default function OrderDetailPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       {/* Ringkasan status */}
-      <div className={`${card} p-6`}>
+      <div className={`${card} p-4 sm:p-6`}>
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-soft">
             {order.status === "completed" || order.status === "delivered" ? (
@@ -144,7 +144,7 @@ export default function OrderDetailPage() {
       </div>
 
       {/* Pengiriman & tracking */}
-      <div className={`${card} p-6`}>
+      <div className={`${card} p-4 sm:p-6`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-semibold">Pengiriman</h2>
@@ -153,9 +153,9 @@ export default function OrderDetailPage() {
             </p>
           </div>
           {order.tracking_number ? (
-            <div className="text-right">
+            <div className="sm:text-right">
               <p className="text-xs text-muted">No. Resi</p>
-              <button onClick={copyResi} className="flex items-center gap-1.5 font-mono text-sm font-semibold hover:underline">
+              <button onClick={copyResi} className="flex items-center gap-1.5 py-2 font-mono text-sm font-semibold hover:underline">
                 {order.tracking_number} <Copy className="h-3.5 w-3.5" />
               </button>
               {copied && <p className="text-xs text-emerald-600 dark:text-emerald-400">Disalin</p>}
@@ -181,7 +181,7 @@ export default function OrderDetailPage() {
       </div>
 
       {/* Rincian produk */}
-      <div className={`${card} p-6`}>
+      <div className={`${card} p-4 sm:p-6`}>
         <h2 className="font-semibold">Rincian Produk</h2>
         <ul className="mt-4 divide-y divide-line text-sm">
           {order.items?.map((item) => (
@@ -192,7 +192,7 @@ export default function OrderDetailPage() {
                   {item.quantity} × {formatRupiah(item.price)}
                 </p>
               </div>
-              <span className="font-semibold">{formatRupiah(item.subtotal)}</span>
+              <span className="shrink-0 font-semibold">{formatRupiah(item.subtotal)}</span>
             </li>
           ))}
         </ul>
@@ -206,8 +206,8 @@ export default function OrderDetailPage() {
         </div>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2">
-        <div className={`${card} p-6 text-sm`}>
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className={`${card} p-4 sm:p-6 text-sm`}>
           <h2 className="font-semibold">Alamat Pengiriman</h2>
           <p className="mt-3 font-medium">{order.shipping_name}</p>
           <p className="text-muted">{order.shipping_phone}</p>
@@ -216,7 +216,7 @@ export default function OrderDetailPage() {
           </p>
           {order.notes && <p className="mt-2 text-muted">Catatan: {order.notes}</p>}
         </div>
-        <div className={`${card} p-6 text-sm`}>
+        <div className={`${card} p-4 sm:p-6 text-sm`}>
           <h2 className="font-semibold">Pembayaran</h2>
           <div className="mt-3 space-y-2">
             <Row label="Metode" value={order.payment_type?.replaceAll("_", " ") ?? "-"} />
@@ -226,7 +226,7 @@ export default function OrderDetailPage() {
       </div>
 
       <div className="text-center">
-        <Link href="/orders" className="text-sm font-medium hover:underline">
+        <Link href="/orders" className="inline-block py-3 text-sm font-medium hover:underline">
           ← Kembali ke daftar pesanan
         </Link>
       </div>

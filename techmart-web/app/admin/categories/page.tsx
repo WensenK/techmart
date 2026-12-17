@@ -87,9 +87,9 @@ export default function AdminCategoriesPage() {
     <div>
       <PageHeader label="Katalog" title="Kategori" description="Kategori tampil di menu navigasi, filter katalog, dan halaman Home." />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className={`${card} overflow-x-auto`}>
-          <table className="w-full min-w-[520px] text-sm">
+          <table className="stack-table w-full min-w-[520px] text-sm">
             <thead className="border-b border-line bg-soft/50">
               <tr>
                 <th className={th}>Kategori</th>
@@ -110,7 +110,7 @@ export default function AdminCategoriesPage() {
                     <tr key={c.id} className={editing?.id === c.id ? "bg-soft" : "hover:bg-soft/50"}>
                       <td className={td}>
                         <div className="flex items-center gap-3">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-md bg-soft">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-soft">
                             <Icon className="h-4 w-4" />
                           </span>
                           <div>
@@ -119,14 +119,14 @@ export default function AdminCategoriesPage() {
                           </div>
                         </div>
                       </td>
-                      <td className={`${td} font-mono text-xs`}>{c.slug}</td>
-                      <td className={`${td} text-right`}>{c.products_count}</td>
+                      <td data-label="Slug" className={`${td} font-mono text-xs`}>{c.slug}</td>
+                      <td data-label="Produk" className={`${td} text-right`}>{c.products_count}</td>
                       <td className={`${td} text-right`}>
                         <div className="flex justify-end gap-1">
-                          <button onClick={() => startEdit(c)} className="rounded-md p-2 text-muted hover:bg-surface hover:text-ink" title="Edit">
+                          <button onClick={() => startEdit(c)} className="rounded-md p-3.5 text-muted md:p-2 hover:bg-surface hover:text-ink" title="Edit">
                             <Pencil className="h-4 w-4" />
                           </button>
-                          <button onClick={() => remove(c)} className="rounded-md p-2 text-muted hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400" title="Hapus">
+                          <button onClick={() => remove(c)} className="rounded-md p-3.5 text-muted md:p-2 hover:bg-red-50 dark:hover:bg-red-500/15 hover:text-red-600 dark:hover:text-red-400" title="Hapus">
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>

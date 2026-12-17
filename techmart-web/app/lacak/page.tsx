@@ -55,7 +55,7 @@ function TrackForm() {
       <p className="text-sm text-muted">Masukkan nomor resi dari halaman pesanan Anda.</p>
 
       <form onSubmit={submit} className="mt-5 flex gap-2">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             value={resi}
@@ -72,10 +72,10 @@ function TrackForm() {
       {error && <p className="mt-4 rounded-md bg-red-50 dark:bg-red-500/15 px-4 py-3 text-sm text-red-700 dark:text-red-300">{error}</p>}
 
       {info && (
-        <div className={`${card} mt-6 p-6`}>
+        <div className={`${card} mt-6 p-4 sm:p-6`}>
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-4">
             <div>
-              <p className="font-mono text-lg font-bold">{info.tracking_number}</p>
+              <p className="break-all font-mono text-lg font-bold">{info.tracking_number}</p>
               <p className="text-sm text-muted">
                 {info.courier} {info.courier_service} · Tujuan {info.destination_city} · Penerima {info.receiver}
               </p>
