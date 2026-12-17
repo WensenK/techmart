@@ -3,10 +3,10 @@
 | Bagian | Layanan | Batas paket gratis |
 |---|---|---|
 | `techmart-web` | Vercel Hobby | Hanya untuk pemakaian pribadi dan nonkomersial |
-| `techmart-api` | Render | Tidur setelah 15 menit sepi, bangun sekitar 1 menit |
+| `techmart-api` | Vercel Hobby (container, masih Beta) | Tidur setelah 5 menit sepi, jadi permintaan pertama lebih lambat |
 | Database dan foto produk | TiDB Cloud Starter | Cek kuota di halaman harganya |
 
-Pilih region Singapura di semua layanan supaya jaraknya dekat. Pembayaran tetap memakai Midtrans sandbox.
+Pilih region Singapura di TiDB supaya dekat dengan backend, yang regionnya sudah diatur di `techmart-api/vercel.json`. Pembayaran tetap memakai Midtrans sandbox.
 
 ## 1. Database: TiDB Cloud
 
@@ -14,7 +14,7 @@ Pilih region Singapura di semua layanan supaya jaraknya dekat. Pembayaran tetap 
 2. Buka **SQL Editor** dan jalankan `CREATE DATABASE techmart;`
 3. Klik **Connect**, buat password, lalu catat host, username (lengkap dengan awalannya), dan password.
 
-## 2. Backend: Render
+## 2. Backend: Vercel
 
 Buat `APP_KEY` baru di komputer Anda, lalu salin hasilnya:
 
@@ -23,19 +23,18 @@ cd techmart-api
 php artisan key:generate --show
 ```
 
-Di https://render.com:
+Di https://vercel.com:
 
-1. Pilih **New > Web Service**, lalu hubungkan repo GitHub ini.
-2. Isi **Root Directory** dengan `techmart-api`, **Language** dengan `Docker`, dan **Instance Type** dengan `Free`.
-3. Isi **Health Check Path** dengan `/up`.
-4. Di bagian **Environment**, masukkan variabel berikut:
+1. Pilih **Add New > Project**, lalu impor repo ini.
+2. Isi **Root Directory** dengan `techmart-api` dan **Application Preset** dengan `Container`.
+3. Masukkan variabel berikut, lalu klik **Deploy**:
 
 ```
 APP_NAME=TechMart
 APP_ENV=production
 APP_DEBUG=false
 APP_KEY=
-APP_URL=https://NAMA-BACKEND.onrender.com
+APP_URL=https://NAMA-BACKEND.vercel.app
 LOG_CHANNEL=stderr
 ADMIN_PASSWORD=
 
@@ -65,18 +64,18 @@ BITESHIP_ORIGIN_ADDRESS="Jl. Contoh No. 1, Jakarta Barat"
 
 Tabel, katalog, dan akun admin dibuat otomatis saat server pertama kali menyala. Akun `user@techmart.test` tidak dibuat di versi online.
 
-Periksa dengan membuka `https://NAMA-BACKEND.onrender.com/api/products`. Daftar produk harus tampil dalam bentuk JSON.
+Periksa dengan membuka `https://NAMA-BACKEND.vercel.app/api/products`. Daftar produk harus tampil dalam bentuk JSON.
 
-Foto produk disimpan di database karena disk Render gratis terhapus setiap server dimulai ulang.
+Foto produk disimpan di database karena file di dalam container hilang setiap server berhenti.
 
 ## 3. Frontend: Vercel
 
-1. Di https://vercel.com, pilih **Add New > Project**, lalu impor repo ini.
+1. Pilih **Add New > Project** lagi, lalu impor repo yang sama.
 2. Isi **Root Directory** dengan `techmart-web`.
 3. Masukkan variabel berikut, lalu klik **Deploy**:
 
 ```
-NEXT_PUBLIC_API_URL=https://NAMA-BACKEND.onrender.com/api
+NEXT_PUBLIC_API_URL=https://NAMA-BACKEND.vercel.app/api
 NEXT_PUBLIC_MIDTRANS_CLIENT_KEY=
 NEXT_PUBLIC_MIDTRANS_SNAP_URL=https://app.sandbox.midtrans.com/snap/snap.js
 ```
@@ -85,8 +84,8 @@ Kalau nilainya diubah, lakukan deploy ulang supaya terpakai.
 
 ## 4. Setelah online
 
-1. Sesuaikan `MIDTRANS_FINISH_URL` di Render dengan alamat Vercel yang didapat.
-2. Di dashboard Midtrans sandbox, isi Payment Notification URL dengan `https://NAMA-BACKEND.onrender.com/api/midtrans/notification`.
+1. Sesuaikan `MIDTRANS_FINISH_URL` di proyek backend dengan alamat frontend yang didapat, lalu deploy ulang backend.
+2. Di dashboard Midtrans sandbox, isi Payment Notification URL dengan `https://NAMA-BACKEND.vercel.app/api/midtrans/notification`.
 3. Login sebagai `admin@techmart.test`, lalu upload foto produk lewat halaman admin.
 
 `schedule:work` tidak berjalan di paket gratis. Status pembayaran dan pengiriman diperbarui saat pesanan dibuka.

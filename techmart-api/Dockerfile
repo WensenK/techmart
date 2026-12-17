@@ -12,10 +12,11 @@ WORKDIR /var/www/html
 COPY . .
 
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && php artisan route:cache \
     && cp docker/apache.conf /etc/apache2/sites-available/000-default.conf \
     && echo 'Listen ${PORT}' > /etc/apache2/ports.conf \
     && chown -R www-data:www-data storage bootstrap/cache
 
-ENV PORT=10000
+ENV PORT=80
 
 CMD ["sh", "docker/start.sh"]

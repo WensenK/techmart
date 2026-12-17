@@ -77,7 +77,7 @@ Halaman admin ada di http://localhost:3000/admin.
 
 ## Hosting
 
-Langkah deploy gratis ke Vercel, Render, dan TiDB Cloud ada di [DEPLOY.md](DEPLOY.md).
+Langkah deploy gratis ke Vercel dan TiDB Cloud ada di [DEPLOY.md](DEPLOY.md).
 
 ## Perintah tambahan
 
