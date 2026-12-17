@@ -6,7 +6,7 @@
 | `techmart-api` | Vercel Hobby (container, masih Beta) | Tidur setelah 5 menit sepi, jadi permintaan pertama lebih lambat |
 | Database dan foto produk | TiDB Cloud Starter | Cek kuota di halaman harganya |
 
-Pilih region Singapura di TiDB supaya dekat dengan backend, yang regionnya sudah diatur di `techmart-api/vercel.json`. Pembayaran tetap memakai Midtrans sandbox.
+Pilih region Singapura di TiDB supaya dekat dengan backend, yang regionnya sudah diatur di `vercel.json`. Pembayaran tetap memakai Midtrans sandbox.
 
 ## 1. Database: TiDB Cloud
 
