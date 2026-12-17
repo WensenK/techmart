@@ -15,6 +15,9 @@ return [
 
     'default' => env('FILESYSTEM_DISK', 'local'),
 
+    // Tempat foto produk: "public" (disk server) atau "database"
+    'product_images' => env('PRODUCT_IMAGE_STORE', 'public'),
+
     /*
     |--------------------------------------------------------------------------
     | Filesystem Disks

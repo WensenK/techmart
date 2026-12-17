@@ -169,7 +169,7 @@ function SpotlightPanel({ product }: { product: Product }) {
 function BackendOffline() {
   return (
     <div className="rounded-xl border border-dashed border-line p-8 text-center text-sm text-muted">
-      Data produk belum bisa dimuat. Pastikan backend Laravel berjalan di <code>http://127.0.0.1:8000</code>.
+      Data produk belum bisa dimuat. Tunggu sekitar satu menit, lalu muat ulang halaman ini.
     </div>
   );
 }

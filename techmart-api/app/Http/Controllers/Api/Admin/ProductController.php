@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Services\ProductImageService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class ProductController extends Controller
 {
+    public function __construct(private readonly ProductImageService $images) {}
+
     /**
      * GET /api/admin/products?q=&category_id=&status=active|inactive|low_stock|no_image&page=
      * Berbeda dengan katalog publik: produk nonaktif ikut tampil.
@@ -74,9 +77,7 @@ class ProductController extends Controller
 
     public function destroy(Product $product): JsonResponse
     {
-        if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
-        }
+        $this->images->delete($product->image_path);
 
         // Riwayat pesanan tetap aman: order_items menyimpan snapshot nama & harga
         $product->delete();
@@ -94,16 +95,16 @@ class ProductController extends Controller
             'image.mimes' => 'Format gambar harus JPG, PNG, atau WEBP.',
         ]);
 
-        if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
+        $image = $this->images->store($request->file('image'));
+
+        if (! $image) {
+            throw ValidationException::withMessages(['image' => 'Foto gagal disimpan. Silakan coba lagi.']);
         }
 
-        $path = $request->file('image')->store('products', 'public');
-
-        $product->update([
-            'image_path' => $path,
-            'image_url' => Storage::disk('public')->url($path),
-        ]);
+        // Foto lama dihapus setelah yang baru pasti tersimpan
+        $oldPath = $product->image_path;
+        $product->update($image);
+        $this->images->delete($oldPath);
 
         return response()->json(['data' => $product]);
     }
@@ -111,9 +112,7 @@ class ProductController extends Controller
     /** DELETE /api/admin/products/{product}/image */
     public function deleteImage(Product $product): JsonResponse
     {
-        if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
-        }
+        $this->images->delete($product->image_path);
 
         $product->update(['image_path' => null, 'image_url' => null]);
 

@@ -1,15 +1,12 @@
 <?php
 
 use App\Models\Order;
+use App\Models\User;
 use App\Services\MidtransService;
 use App\Services\TrackingService;
-use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
-
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
 
 /*
 | Sinkron status tanpa menunggu pesanan dibuka.
@@ -38,5 +35,15 @@ Artisan::command('orders:sync', function (MidtransService $midtrans, TrackingSer
 
     $this->info("Disinkronkan: {$pending->count()} pembayaran, {$shipped->count()} pengiriman.");
 })->purpose('Sinkronkan status pembayaran Midtrans & tracking pengiriman');
+
+// Dipakai saat server online menyala: isi data awal sekali saja, jangan menimpa data yang sudah ada
+Artisan::command('app:seed-once', function () {
+    if (User::exists()) {
+        return $this->info('Data sudah ada, seeder dilewati.');
+    }
+
+    // Transaksi: kalau gagal di tengah jalan, percobaan berikutnya mulai dari kosong lagi
+    return DB::transaction(fn () => $this->call('db:seed', ['--force' => true]));
+})->purpose('Isi data awal jika database masih kosong');
 
 Schedule::command('orders:sync')->everyMinute()->withoutOverlapping();

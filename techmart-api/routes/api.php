@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\MidtransController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductImageController;
 use App\Http\Controllers\Api\TrackingController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +30,7 @@ Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/products', [ProductController::class, 'index']);
 Route::get('/products/brands', [ProductController::class, 'brands']); // harus sebelum {slug}
 Route::get('/products/{slug}', [ProductController::class, 'show']);
+Route::get('/images/{name}', [ProductImageController::class, 'show'])->where('name', '[A-Za-z0-9]+\.[a-z]+');
 
 // Lacak paket berdasarkan nomor resi (tanpa login)
 Route::get('/tracking/{trackingNumber}', [TrackingController::class, 'show'])->middleware('throttle:30,1');

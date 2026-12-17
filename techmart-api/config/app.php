@@ -99,6 +99,9 @@ return [
 
     'key' => env('APP_KEY'),
 
+    // Password akun admin yang dibuat oleh seeder
+    'admin_password' => env('ADMIN_PASSWORD', 'password'),
+
     'previous_keys' => [
         ...array_filter(
             explode(',', (string) env('APP_PREVIOUS_KEYS', ''))
