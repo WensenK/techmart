@@ -58,6 +58,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{order}', [OrderController::class, 'show']);
     Route::post('/orders/{order}/check-status', [OrderController::class, 'checkStatus']);
+    Route::post('/orders/{order}/change-payment', [OrderController::class, 'changePayment']);
     Route::post('/orders/{order}/complete', [OrderController::class, 'complete']);
 
     // ---------- Admin (role = admin) ----------

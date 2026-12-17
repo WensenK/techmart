@@ -41,12 +41,12 @@ class Order extends Model
         'shipping_postal_code', 'shipping_area_id', 'courier', 'courier_service', 'courier_code', 'courier_type',
         'tracking_number', 'tracking_provider', 'biteship_order_id', 'biteship_tracking_id',
         'biteship_status', 'tracking_synced_at', 'notes',
-        'snap_token', 'snap_redirect_url', 'payment_type', 'transaction_id',
+        'snap_token', 'snap_redirect_url', 'payment_attempt', 'payment_type', 'transaction_id',
         'paid_at', 'processed_at', 'shipped_at', 'delivered_at', 'completed_at', 'cancelled_at',
         'stock_restored',
     ];
 
-    protected $hidden = ['stock_restored'];
+    protected $hidden = ['stock_restored', 'payment_attempt'];
 
     /** Dikirim ke frontend supaya admin tahu tombol mana yang ditampilkan. */
     protected $appends = ['shipping_provider'];
@@ -57,6 +57,7 @@ class Order extends Model
             'subtotal' => 'integer',
             'shipping_cost' => 'integer',
             'total' => 'integer',
+            'payment_attempt' => 'integer',
             'paid_at' => 'datetime',
             'processed_at' => 'datetime',
             'shipped_at' => 'datetime',
@@ -103,6 +104,15 @@ class Order extends Model
     public function getShippingProviderAttribute(): string
     {
         return $this->tracking_provider ?? ($this->courier_code ? 'biteship' : 'simulator');
+    }
+
+    /**
+     * order_id di Midtrans. Midtrans menolak order_id yang sudah pernah dipakai,
+     * jadi percobaan ke-2 dan seterusnya diberi akhiran, misalnya "TM-...~2".
+     */
+    public function midtransId(): string
+    {
+        return $this->payment_attempt > 1 ? $this->order_code.'~'.$this->payment_attempt : $this->order_code;
     }
 
     public function isPaid(): bool

@@ -95,7 +95,7 @@ class OrderController extends Controller
             ]);
         }
 
-        $midtrans->cancelTransaction($order->order_code);
+        $midtrans->cancelTransaction($order->midtransId());
 
         DB::transaction(function () use ($order) {
             $order->update(['status' => Order::STATUS_CANCELLED, 'cancelled_at' => now()]);

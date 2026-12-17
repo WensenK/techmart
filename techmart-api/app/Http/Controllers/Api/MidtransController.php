@@ -8,6 +8,7 @@ use App\Services\MidtransService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class MidtransController extends Controller
 {
@@ -25,14 +26,24 @@ class MidtransController extends Controller
             return response()->json(['message' => 'Invalid signature'], 403);
         }
 
-        $order = Order::where('order_code', $payload['order_id'] ?? '')->first();
+        $midtransId = (string) ($payload['order_id'] ?? '');
+        $order = Order::where('order_code', Str::before($midtransId, '~'))->first();
 
         if (! $order) {
             return response()->json(['message' => 'Order not found'], 404);
         }
 
         // Jangan percaya isi notifikasi mentah-mentah: ambil ulang status dari API Midtrans
-        $verified = $midtrans->fetchStatus($order->order_code) ?? $payload;
+        $verified = $midtrans->fetchStatus($midtransId) ?? $payload;
+
+        // Transaksi lama yang sudah diganti metodenya hanya berpengaruh kalau ternyata tetap dibayar
+        $isCurrent = $midtransId === $order->midtransId();
+        $isPaid = in_array($verified['transaction_status'] ?? null, ['settlement', 'capture'], true);
+
+        if (! $isCurrent && ! $isPaid) {
+            return response()->json(['message' => 'Ignored']);
+        }
+
         $midtrans->applyStatus($order, $verified);
 
         return response()->json(['message' => 'OK']);

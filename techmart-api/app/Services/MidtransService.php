@@ -33,7 +33,7 @@ class MidtransService
 
         $payload = [
             'transaction_details' => [
-                'order_id' => $order->order_code,
+                'order_id' => $order->midtransId(),
                 'gross_amount' => $order->total, // harus = jumlah item_details
             ],
             'item_details' => $items,
@@ -54,8 +54,9 @@ class MidtransService
                 'finish' => rtrim(config('midtrans.finish_url'), '/').'/'.$order->order_code,
             ],
             'expiry' => [
-                'unit' => 'hours',
-                'duration' => 24,
+                // Batas 24 jam dihitung dari pesanan dibuat, jadi ganti metode tidak memperpanjang waktunya
+                'unit' => 'minutes',
+                'duration' => max(15, (int) ceil(now()->diffInMinutes($order->created_at->copy()->addDay()))),
             ],
         ];
 
@@ -78,11 +79,11 @@ class MidtransService
      * Mengambil status transaksi langsung dari API Midtrans.
      * Mengembalikan null jika transaksi belum dibuat (user belum memilih metode bayar).
      */
-    public function fetchStatus(string $orderCode): ?array
+    public function fetchStatus(string $midtransId): ?array
     {
         $response = Http::withBasicAuth(config('midtrans.server_key'), '')
             ->acceptJson()
-            ->get(config('midtrans.api_url').'/'.$orderCode.'/status');
+            ->get(config('midtrans.api_url').'/'.$midtransId.'/status');
 
         $data = $response->json();
 
@@ -95,18 +96,75 @@ class MidtransService
     }
 
     /**
-     * Batalkan transaksi yang masih pending di Midtrans (dipakai admin).
+     * Batalkan transaksi yang belum lunas (dipakai admin).
      * Best-effort: jika transaksi belum pernah dibuat di Midtrans (404), abaikan.
      */
-    public function cancelTransaction(string $orderCode): void
+    public function cancelTransaction(string $midtransId): void
+    {
+        // Midtrans kadang menolak "cancel" untuk virtual account, tetapi menerima "expire"
+        if (! $this->closeTransaction($midtransId, 'cancel')) {
+            $this->closeTransaction($midtransId, 'expire');
+        }
+    }
+
+    /** Mengembalikan true hanya jika Midtrans memastikan transaksinya sudah ditutup. */
+    private function closeTransaction(string $midtransId, string $action): bool
     {
         try {
-            Http::withBasicAuth(config('midtrans.server_key'), '')
+            $response = Http::withBasicAuth(config('midtrans.server_key'), '')
                 ->acceptJson()
-                ->post(config('midtrans.api_url').'/'.$orderCode.'/cancel');
+                ->post(config('midtrans.api_url').'/'.$midtransId.'/'.$action);
+
+            return in_array($response->json('transaction_status'), ['cancel', 'expire'], true);
         } catch (\Throwable $e) {
             report($e);
+
+            return false;
         }
+    }
+
+    /**
+     * Ganti metode pembayaran: transaksi lama ditutup dan pesanan mendapat transaksi Snap baru.
+     * Jika pelanggan belum memilih metode, token yang ada masih bisa dipakai dan tidak diubah.
+     */
+    public function changePaymentMethod(Order $order): Order
+    {
+        $current = $this->fetchStatus($order->midtransId());
+
+        if (! $current) {
+            return $order;
+        }
+
+        $order = $this->applyStatus($order, $current);
+
+        if ($order->status !== Order::STATUS_PENDING) {
+            return $order;
+        }
+
+        $oldId = $order->midtransId();
+        $old = $order->only(['payment_attempt', 'snap_token', 'snap_redirect_url']);
+
+        $order->payment_attempt++;
+        $snap = $this->createSnapTransaction($order);
+
+        // Disimpan lebih dulu, supaya notifikasi "expire" dari transaksi lama tidak ikut menutup pesanan
+        $order->fill(['snap_token' => $snap['token'], 'snap_redirect_url' => $snap['redirect_url']])->save();
+
+        // "expire" hanya berlaku untuk transaksi pending, jadi pembayaran yang sudah masuk tidak ikut batal
+        if (! $this->closeTransaction($oldId, 'expire')) {
+            // Transaksi lama mungkin baru saja dibayar, jadi pesanan tetap memakai transaksi lama
+            $order->update($old);
+
+            if ($status = $this->fetchStatus($oldId)) {
+                $order = $this->applyStatus($order, $status);
+            }
+
+            if ($order->status === Order::STATUS_PENDING) {
+                throw new RuntimeException('Midtrans: transaksi lama gagal ditutup');
+            }
+        }
+
+        return $order;
     }
 
     /**

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { CircleCheck, Clock, Copy, CreditCard, LoaderCircle, PackageCheck, RefreshCw, Truck } from "lucide-react";
+import { ArrowLeftRight, CircleCheck, Clock, Copy, CreditCard, LoaderCircle, PackageCheck, RefreshCw, Truck } from "lucide-react";
 import LoginRequired from "@/components/LoginRequired";
 import OrderProgress from "@/components/OrderProgress";
 import StatusBadge from "@/components/StatusBadge";
@@ -67,6 +67,23 @@ export default function OrderDetailPage() {
     await sync();
   };
 
+  const changePayment = async () => {
+    if (!confirm("Ganti metode pembayaran? Nomor virtual account atau QR yang lama tidak bisa dipakai lagi.")) return;
+    setBusy(true);
+    try {
+      const { data } = await api<{ data: Order }>(`/orders/${code}/change-payment`, { method: "POST" });
+      setOrder(data);
+      setError(null);
+      if (data.status !== "pending" || !data.snap_token) return;
+      await paySnap(data.snap_token);
+      await sync();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const confirmReceived = async () => {
     if (!confirm("Konfirmasi bahwa pesanan sudah Anda terima dengan baik?")) return;
     setBusy(true);
@@ -125,9 +142,14 @@ export default function OrderDetailPage() {
 
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
           {order.status === "pending" && (
-            <button onClick={pay} disabled={busy} className={btnPrimary}>
-              <CreditCard className="h-4 w-4" /> Bayar Sekarang
-            </button>
+            <>
+              <button onClick={pay} disabled={busy} className={btnPrimary}>
+                <CreditCard className="h-4 w-4" /> Bayar Sekarang
+              </button>
+              <button onClick={changePayment} disabled={busy} className={btnSecondary}>
+                <ArrowLeftRight className="h-4 w-4" /> Ganti Metode Pembayaran
+              </button>
+            </>
           )}
           {order.status === "delivered" && (
             <button onClick={confirmReceived} disabled={busy} className={btnPrimary}>

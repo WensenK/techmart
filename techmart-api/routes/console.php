@@ -21,7 +21,7 @@ Artisan::command('orders:sync', function (MidtransService $midtrans, TrackingSer
 
     foreach ($pending as $order) {
         try {
-            if ($status = $midtrans->fetchStatus($order->order_code)) {
+            if ($status = $midtrans->fetchStatus($order->midtransId())) {
                 $midtrans->applyStatus($order, $status);
             }
         } catch (Throwable $e) {
