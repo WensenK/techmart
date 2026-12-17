@@ -2,12 +2,8 @@
 
 return [
     /*
-    | Biteship: ongkir, order pengiriman, dan tracking.
-    | Pakai key TESTING (diawali "biteship_test.") dari dashboard.biteship.com
-    | dengan "Mode Testing" aktif. Di mode testing kurir tidak menjemput paket;
-    | status order diubah lewat tombol di dashboard Biteship.
-    |
-    | Jika API key kosong, toko memakai ongkir tarif tetap + simulator tracking.
+    | Pakai key testing (diawali "biteship_test."). Status order testing diubah dari dashboard Biteship.
+    | Kalau kosong, toko memakai ongkir tarif tetap dan simulator tracking.
     */
     'api_key' => env('BITESHIP_API_KEY'),
 

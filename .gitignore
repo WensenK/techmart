@@ -1,4 +1,3 @@
-/techmart-zip/
 .env*
 !.env*.example
 node_modules/

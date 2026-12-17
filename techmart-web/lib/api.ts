@@ -81,7 +81,6 @@ export async function serverGet<T>(path: string): Promise<T | null> {
   }
 }
 
-/** Ambil pesan error pertama yang ramah untuk ditampilkan. */
 export function errorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     const first = Object.values(err.errors)[0]?.[0];

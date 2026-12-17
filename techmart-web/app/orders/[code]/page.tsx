@@ -35,7 +35,6 @@ export default function OrderDetailPage() {
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  // Sinkronkan status pembayaran (Midtrans) + pengiriman (simulator) lalu tampilkan
   const sync = useCallback(async () => {
     setBusy(true);
     try {
@@ -113,7 +112,6 @@ export default function OrderDetailPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      {/* Ringkasan status */}
       <div className={`${card} p-4 sm:p-6`}>
         <div className="text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-soft">
@@ -165,7 +163,6 @@ export default function OrderDetailPage() {
         {error && <p className="mt-3 text-center text-sm text-red-600 dark:text-red-400">{error}</p>}
       </div>
 
-      {/* Pengiriman & tracking */}
       <div className={`${card} p-4 sm:p-6`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -202,7 +199,6 @@ export default function OrderDetailPage() {
         )}
       </div>
 
-      {/* Rincian produk */}
       <div className={`${card} p-4 sm:p-6`}>
         <h2 className="font-semibold">Rincian Produk</h2>
         <ul className="mt-4 divide-y divide-line text-sm">

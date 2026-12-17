@@ -52,7 +52,6 @@ class DashboardController extends Controller
                 'products_active' => Product::where('is_active', true)->count(),
                 'products_without_image' => Product::whereNull('image_url')->count(),
             ],
-            // Jumlah per status untuk badge "perlu tindakan"
             'status_counts' => collect(Order::ALL_STATUSES)
                 ->mapWithKeys(fn ($s) => [$s => (int) ($statusCounts[$s] ?? 0)]),
             'sales_7d' => $sales,

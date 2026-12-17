@@ -314,7 +314,6 @@ export default function ProductForm({ product }: { product?: AdminProduct }) {
               e.target.value = "";
             }}
           />
-          {/* Area drop: seret foto ke sini atau klik untuk memilih */}
           <button
             type="button"
             onClick={() => fileRef.current?.click()}

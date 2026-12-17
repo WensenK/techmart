@@ -138,15 +138,13 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
-      // 1. Buat order di backend → backend membuat transaksi Snap Midtrans
       const body = { ...form, shipping_area_id: areaId };
       const res = await api<{ order: Order; snap_token: string }>("/checkout", { method: "POST", body });
       const code = res.order.order_code;
 
-      // 2. Buka popup pembayaran Midtrans (jika gagal dimuat, user tetap bisa bayar dari halaman pesanan)
+      // Kalau popup gagal dimuat, pesanan tetap bisa dibayar dari halaman pesanan
       await paySnap(res.snap_token).catch(() => null);
 
-      // 3. Keranjang sudah dikosongkan backend; arahkan ke halaman pesanan (status disinkronkan di sana)
       await refresh();
       router.push(`/orders/${code}`);
     } catch (err) {

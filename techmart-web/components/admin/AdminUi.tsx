@@ -3,7 +3,6 @@
 import { ChevronLeft, ChevronRight, LoaderCircle } from "lucide-react";
 import { eyebrow } from "@/lib/ui";
 
-/** Judul halaman admin + aksi di kanan */
 export function PageHeader({
   label,
   title,

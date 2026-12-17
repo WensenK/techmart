@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->string('phone', 20)->nullable()->unique()->after('email');
-            // 'customer' atau 'admin', disiapkan untuk panel admin nanti
+            // customer atau admin
             $table->string('role', 20)->default('customer')->after('password');
         });
     }

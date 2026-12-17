@@ -23,10 +23,7 @@ function readStored(): Theme {
   }
 }
 
-/**
- * Tombol ganti tema: terang → gelap → ikuti sistem.
- * Class .dark awal dipasang oleh script di app/layout.tsx sebelum halaman tampil (tanpa kedip).
- */
+/** Class .dark awal dipasang oleh script di app/layout.tsx. */
 export default function ThemeToggle({ className = "" }: { className?: string }) {
   const [theme, setTheme] = useState<Theme | null>(null);
 

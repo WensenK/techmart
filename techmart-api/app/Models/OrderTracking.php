@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,11 +17,5 @@ class OrderTracking extends Model
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);
-    }
-
-    /** Hanya event yang waktunya sudah tiba (event simulator masa depan disembunyikan). */
-    public function scopeVisible(Builder $query): Builder
-    {
-        return $query->where('occurred_at', '<=', now());
     }
 }

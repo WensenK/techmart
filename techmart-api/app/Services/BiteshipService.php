@@ -12,20 +12,13 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Klien API Biteship (https://biteship.com/id/docs).
- * Dipakai untuk: cek ongkir, membuat order pengiriman, dan mengambil status tracking.
+ * Dokumentasi API: https://biteship.com/id/docs
  */
 class BiteshipService
 {
     public function enabled(): bool
     {
         return filled(config('biteship.api_key'));
-    }
-
-    /** Key testing diawali "biteship_test." */
-    public function isTestMode(): bool
-    {
-        return str_starts_with((string) config('biteship.api_key'), 'biteship_test.');
     }
 
     /**

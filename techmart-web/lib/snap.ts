@@ -1,5 +1,3 @@
-// Integrasi Midtrans Snap (popup pembayaran) di browser
-
 type SnapCallbacks = {
   onSuccess?: (result: unknown) => void;
   onPending?: (result: unknown) => void;

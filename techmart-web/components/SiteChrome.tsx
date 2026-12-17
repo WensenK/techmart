@@ -9,10 +9,6 @@ import ThemeToggle from "./ThemeToggle";
 
 const AUTH_PATHS = ["/login", "/register"];
 
-/**
- * Halaman login/register memakai header minimalis (sesuai referensi),
- * halaman lain memakai navbar toko lengkap.
- */
 export default function SiteChrome({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAuthPage = AUTH_PATHS.includes(pathname);

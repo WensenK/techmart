@@ -8,10 +8,6 @@ type Props = {
   compact?: boolean;
 };
 
-/**
- * Tile untuk produk yang belum punya foto: grid HUD halus + ikon kategori.
- * Foto asli bisa diupload dari Dashboard Admin → Produk.
- */
 export default function Placeholder({ label = "Foto belum tersedia", icon: Icon = ImageIcon, className = "", compact = false }: Props) {
   return (
     <div

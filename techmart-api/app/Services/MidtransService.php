@@ -34,7 +34,7 @@ class MidtransService
         $payload = [
             'transaction_details' => [
                 'order_id' => $order->midtransId(),
-                'gross_amount' => $order->total, // harus = jumlah item_details
+                'gross_amount' => $order->total, // harus sama dengan jumlah item_details
             ],
             'item_details' => $items,
             'customer_details' => [
@@ -97,7 +97,7 @@ class MidtransService
 
     /**
      * Batalkan transaksi yang belum lunas (dipakai admin).
-     * Best-effort: jika transaksi belum pernah dibuat di Midtrans (404), abaikan.
+     * Kalau transaksinya belum pernah dibuat di Midtrans, tidak terjadi apa-apa.
      */
     public function cancelTransaction(string $midtransId): void
     {
@@ -201,8 +201,7 @@ class MidtransService
             default => $order->status,
         };
 
-        // Order yang sudah lunas (paid/processing/shipped/...) tidak boleh berubah status lagi
-        // karena notifikasi Midtrans yang datang terlambat/berulang.
+        // Notifikasi Midtrans bisa datang terlambat atau berulang, jadi pesanan lunas tidak diubah lagi
         if ($order->isPaid() || $newStatus === $order->status) {
             return $order;
         }
@@ -235,7 +234,7 @@ class MidtransService
                 }
                 $order->addTracking($newStatus === Order::STATUS_CANCELLED ? 'cancelled' : 'payment_failed', $label);
                 $order->save();
-                $order->restoreStock(); // kembalikan stok (sekali saja)
+                $order->restoreStock();
             }
 
             $order->save();

@@ -9,22 +9,15 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Alur pengiriman pesanan dengan dua sumber tracking:
+ * Pesanan yang ongkirnya dari Biteship (courier_code terisi) dilacak lewat Biteship. Statusnya diambil
+ * saat pesanan dibuka atau oleh perintah orders:sync.
  *
- * 1. Biteship (pesanan yang ongkirnya dihitung Biteship, kolom courier_code terisi)
- *    - Saat admin mengirim, order pengiriman dibuat di Biteship → dapat nomor resi (waybill).
- *    - sync() mengambil riwayat dari GET /v1/trackings/{id} dan menyalinnya ke order_trackings.
- *      Webhook tidak bisa menjangkau localhost, jadi status diambil (polling) saat pesanan dibuka
- *      atau oleh perintah terjadwal `orders:sync`.
- *    - Mode testing: kurir tidak menjemput paket; ubah status lewat dashboard Biteship.
- *
- * 2. Simulator (cadangan bila BITESHIP_API_KEY kosong / pesanan lama bertarif tetap)
- *    - Seluruh perjalanan dijadwalkan sebagai event masa depan (jeda: config tracking.step_minutes)
- *      dan baru tampil saat waktunya lewat.
+ * Pesanan lain memakai simulator: semua event dijadwalkan sekaligus saat paket dikirim,
+ * lalu tampil satu per satu ketika waktunya tiba.
  */
 class TrackingService
 {
-    /** Status Biteship → kode event timeline TechMart. */
+    /** Status Biteship dan kode event di timeline TechMart. */
     private const BITESHIP_CODES = [
         'confirmed' => 'manifested',
         'allocated' => 'manifested',

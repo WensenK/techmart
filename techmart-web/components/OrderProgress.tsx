@@ -11,7 +11,6 @@ const STEPS: { key: OrderStatus; label: string }[] = [
 
 const ORDER: OrderStatus[] = ["pending", "paid", "processing", "shipped", "delivered", "completed"];
 
-/** Stepper status pesanan. Tidak ditampilkan untuk pesanan gagal/batal. */
 export default function OrderProgress({ status }: { status: OrderStatus }) {
   const current = ORDER.indexOf(status);
   if (current < 0) return null;

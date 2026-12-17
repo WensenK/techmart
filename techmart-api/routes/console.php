@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 /*
-| Sinkron status tanpa menunggu pesanan dibuka.
-| Webhook Midtrans & Biteship tidak bisa menjangkau localhost, jadi status diambil (polling).
-| Jalankan di terminal terpisah: php artisan schedule:work
+| Webhook tidak bisa menjangkau localhost, jadi status diambil berkala lewat php artisan schedule:work
 */
 Artisan::command('orders:sync', function (MidtransService $midtrans, TrackingService $tracking) {
     // Pembayaran yang masih menunggu (Snap kedaluwarsa setelah 24 jam)
@@ -29,7 +27,6 @@ Artisan::command('orders:sync', function (MidtransService $midtrans, TrackingSer
         }
     }
 
-    // Paket yang sedang dikirim (Biteship atau simulator)
     $shipped = Order::where('status', Order::STATUS_SHIPPED)->get();
     $shipped->each(fn (Order $order) => $tracking->sync($order));
 

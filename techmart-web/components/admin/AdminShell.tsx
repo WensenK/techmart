@@ -59,7 +59,6 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[240px_1fr]">
-      {/* Sidebar (desktop) / bar atas (mobile) */}
       <aside className="border-b border-line bg-surface lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex h-16 items-center gap-2 px-4 lg:px-5">
           <span className="chamfer flex h-8 w-8 items-center justify-center bg-primary font-display text-base font-bold text-primary-fg">T</span>

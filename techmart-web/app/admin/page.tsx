@@ -51,7 +51,6 @@ export default function AdminDashboardPage() {
     <div>
       <PageHeader label="Ringkasan" title="Dashboard" description="Pantau penjualan dan pesanan yang perlu ditindaklanjuti." />
 
-      {/* Angka utama */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tiles.map(({ label, value, sub, icon: Icon }) => (
           <div key={label} className={`${card} p-5`}>
@@ -79,7 +78,6 @@ export default function AdminDashboardPage() {
         </Link>
       )}
 
-      {/* Perlu tindakan */}
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {actions.map(({ label, count, status, icon: Icon, hint }) => (
           <Link

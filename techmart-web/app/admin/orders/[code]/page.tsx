@@ -93,7 +93,6 @@ export default function AdminOrderDetailPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6">
-          {/* Panel aksi sesuai status */}
           <section className={`${card} p-5`}>
             <OrderProgress status={order.status} />
 

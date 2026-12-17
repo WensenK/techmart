@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 /**
- * Data contoh katalog. Harga hanya ilustrasi untuk keperluan development.
+ * Katalog contoh, harganya bukan harga resmi.
  */
 class CatalogSeeder extends Seeder
 {
@@ -30,7 +30,6 @@ class CatalogSeeder extends Seeder
         ];
 
         $products = [
-            // ---------- Laptop ----------
             ['laptop', 'ASUS ROG Strix G16', 'ASUS', 24999000, 27499000, 8, 2500, true,
                 'Laptop gaming 16" dengan RTX 4060 dan layar 165Hz',
                 ['Prosesor' => 'Intel Core i7-13650HX', 'GPU' => 'NVIDIA RTX 4060 8GB', 'RAM' => '16GB DDR5', 'Penyimpanan' => '1TB NVMe SSD', 'Layar' => '16" FHD+ 165Hz', 'OS' => 'Windows 11 Home']],
@@ -50,7 +49,6 @@ class CatalogSeeder extends Seeder
                 'Layar OLED 3K yang tajam dalam bodi tipis',
                 ['Prosesor' => 'Intel Core Ultra 5 125H', 'RAM' => '16GB LPDDR5X', 'Penyimpanan' => '512GB SSD', 'Layar' => '14" 3K OLED 120Hz', 'Bobot' => '1.2 kg']],
 
-            // ---------- Smartphone ----------
             ['smartphone', 'Samsung Galaxy S24', 'Samsung', 12999000, 13999000, 15, 300, true,
                 'Flagship ringkas dengan Galaxy AI',
                 ['Chipset' => 'Exynos 2400', 'RAM' => '8GB', 'Penyimpanan' => '256GB', 'Layar' => '6.2" Dynamic AMOLED 120Hz', 'Kamera' => '50MP + 12MP + 10MP', 'Baterai' => '4000 mAh']],
@@ -70,7 +68,6 @@ class CatalogSeeder extends Seeder
                 'Kamera computational photography khas Pixel',
                 ['Chipset' => 'Google Tensor G3', 'RAM' => '8GB', 'Penyimpanan' => '128GB', 'Layar' => '6.1" OLED 120Hz', 'Kamera' => '64MP + 13MP']],
 
-            // ---------- Aksesoris ----------
             ['aksesoris', 'Logitech MX Master 3S', 'Logitech', 1599000, 1799000, 40, 200, true,
                 'Mouse produktivitas dengan scroll MagSpeed',
                 ['Konektivitas' => 'Bluetooth / Logi Bolt', 'DPI' => '200 - 8000', 'Baterai' => 'Hingga 70 hari', 'Fitur' => 'Klik senyap']],
@@ -106,7 +103,7 @@ class CatalogSeeder extends Seeder
                 'compare_price' => $compare,
                 'stock' => $stock,
                 'weight' => $weight,
-                'image_url' => null, // tampil sebagai placeholder wireframe di frontend
+                'image_url' => null,
                 'specs' => $specs,
                 'is_featured' => $featured,
                 'is_active' => true,

@@ -155,7 +155,6 @@ export type TrackingInfo = {
   events: OrderTracking[];
 };
 
-// ---------- Admin ----------
 export type AdminProduct = Product & { image_path: string | null; is_active: boolean };
 
 export type DashboardData = {

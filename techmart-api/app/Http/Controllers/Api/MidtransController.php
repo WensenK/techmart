@@ -33,7 +33,7 @@ class MidtransController extends Controller
             return response()->json(['message' => 'Order not found'], 404);
         }
 
-        // Jangan percaya isi notifikasi mentah-mentah: ambil ulang status dari API Midtrans
+        // Status diambil ulang dari Midtrans, tidak langsung dari isi notifikasi
         $verified = $midtrans->fetchStatus($midtransId) ?? $payload;
 
         // Transaksi lama yang sudah diganti metodenya hanya berpengaruh kalau ternyata tetap dibayar

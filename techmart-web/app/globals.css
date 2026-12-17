@@ -1,16 +1,10 @@
 @import "tailwindcss";
 
-/* Dark mode berbasis class .dark di <html> (diatur oleh ThemeToggle) */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Token tema TechMart: "toxic on graphite"
-  Light: putih bersih, netral bernada hijau tipis, aksen hijau toksik
-  Dark : grafit (bukan hitam pekat) + hijau toksik yang lebih terang
-
-  --primary  = isian (tombol, badge, logo). Teks di atasnya selalu gelap (--primary-fg).
-  --accent   = hijau untuk TEKS & IKON. Di light lebih tua, karena hijau toksik di atas putih
-               kontrasnya hanya ~2:1 (gagal WCAG). Pakai text-accent, bukan text-primary.
+  --primary untuk isian tombol dan badge, --accent untuk teks dan ikon.
+  Di tema terang --accent lebih tua karena --primary sulit dibaca di atas putih.
 */
 :root {
   --page: #ffffff;
@@ -24,8 +18,8 @@
   --primary-hover: #77b812;
   --primary-fg: #11140f;
   --accent: #3f6212;
-  --signal: #3f6212; /* indikator "ready"/tersedia */
-  --photo: #f4f5f2; /* latar tile foto produk */
+  --signal: #3f6212;
+  --photo: #f4f5f2;
   color-scheme: light;
 }
 
@@ -78,7 +72,6 @@ h3 {
   letter-spacing: -0.01em;
 }
 
-/* Sudut terpotong ala HUD, dipakai hemat: tombol utama & panel hero */
 .chamfer {
   clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
 }
@@ -86,7 +79,6 @@ h3 {
   clip-path: polygon(22px 0, 100% 0, 100% calc(100% - 22px), calc(100% - 22px) 100%, 0 100%, 0 22px);
 }
 
-/* Grid halus untuk panel HUD & tile tanpa foto */
 .hud-grid {
   --grid-line: color-mix(in oklab, var(--primary) 5%, transparent);
   background-image:
@@ -98,7 +90,6 @@ h3 {
   --grid-line: color-mix(in oklab, var(--primary) 10%, transparent);
 }
 
-/* Baris yang bisa digeser horizontal tanpa scrollbar terlihat (menu tab) */
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -107,13 +98,13 @@ h3 {
 }
 
 @media (width < 40rem) {
-  /* Ujung kanan memudar: tanda menu masih bisa digeser */
+  /* Ujung kanan memudar sebagai tanda menu bisa digeser */
   .fade-edge {
     mask-image: linear-gradient(to right, #000 calc(100% - 3rem), transparent);
   }
 }
 
-/* Tabel admin di layar sempit: tiap baris menjadi blok, judul kolom diambil dari data-label */
+/* Di ponsel, baris tabel admin menjadi blok dan judul kolom diambil dari data-label */
 @media (width < 48rem) {
   .stack-table {
     min-width: 0;
@@ -152,7 +143,6 @@ h3 {
   }
 }
 
-/* Pakai --accent: hijau toksik terlalu pucat sebagai cincin fokus di atas putih */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

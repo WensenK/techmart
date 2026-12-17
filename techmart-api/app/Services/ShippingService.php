@@ -5,9 +5,7 @@ namespace App\Services;
 use Illuminate\Support\Collection;
 
 /**
- * Pilihan pengiriman saat checkout.
- * - Jika BITESHIP_API_KEY diisi: ongkir asli dari Biteship berdasarkan kode pos & berat keranjang.
- * - Jika kosong: tarif tetap di bawah (cadangan untuk development tanpa internet/API key).
+ * Ongkir diambil dari Biteship. Tanpa BITESHIP_API_KEY, tarif tetap di bawah yang dipakai.
  */
 class ShippingService
 {

@@ -27,7 +27,7 @@ export function formatShortDate(value: string): string {
   return new Date(value).toLocaleDateString("id-ID", { day: "numeric", month: "short" });
 }
 
-/** Persingkat angka rupiah besar: 12.500.000 → "12,5 jt" */
+/** Persingkat angka rupiah besar: 12.500.000 menjadi "12,5 jt" */
 export function formatCompactRupiah(value: number): string {
   if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} M`;
   if (value >= 1_000_000) return `${(value / 1_000_000).toLocaleString("id-ID", { maximumFractionDigits: 1 })} jt`;

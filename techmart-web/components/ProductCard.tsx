@@ -37,7 +37,6 @@ export default function ProductCard({ product }: { product: Product }) {
             Stok habis
           </span>
         ) : (
-          // Ajakan kecil yang muncul dari bawah saat hover
           <span className="chamfer absolute bottom-3 right-3 flex translate-y-2 items-center gap-1.5 bg-primary px-3 py-1.5 text-xs font-semibold text-primary-fg opacity-0 transition duration-200 ease-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
             Lihat detail <ArrowRight className="h-3.5 w-3.5" />
           </span>

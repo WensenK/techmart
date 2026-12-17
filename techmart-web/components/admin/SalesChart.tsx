@@ -5,10 +5,6 @@ import { formatCompactRupiah, formatRupiah, formatShortDate } from "@/lib/format
 
 type Point = { date: string; revenue: number; orders: number };
 
-/**
- * Bar chart pendapatan harian (satu seri → satu warna, tanpa legend; judul menamai seri).
- * Hover/fokus pada batang menampilkan tooltip; tabel angka tersedia untuk aksesibilitas.
- */
 export default function SalesChart({ data }: { data: Point[] }) {
   const [active, setActive] = useState<number | null>(null);
   const [showTable, setShowTable] = useState(false);
@@ -44,7 +40,6 @@ export default function SalesChart({ data }: { data: Point[] }) {
         </table>
       ) : (
         <div className="flex gap-3">
-          {/* Sumbu Y (resesif) */}
           <div className="flex h-48 flex-col justify-between pb-0 text-right text-[11px] text-muted">
             {ticks.map((t) => (
               <span key={t} className="-translate-y-1/2 first:translate-y-0 last:translate-y-0">
@@ -55,7 +50,6 @@ export default function SalesChart({ data }: { data: Point[] }) {
 
           <div className="flex-1">
             <div className="relative h-48">
-              {/* Garis grid */}
               {ticks.map((t) => (
                 <div key={t} className="absolute inset-x-0 border-t border-line" style={{ bottom: `${t * 100}%` }} />
               ))}
@@ -93,7 +87,6 @@ export default function SalesChart({ data }: { data: Point[] }) {
               </div>
             </div>
 
-            {/* Sumbu X */}
             <div className="mt-2 flex gap-2">
               {data.map((d) => (
                 <span key={d.date} className="flex-1 text-center text-[11px] text-muted">

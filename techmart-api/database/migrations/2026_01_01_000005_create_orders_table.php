@@ -13,8 +13,6 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('order_code', 50)->unique(); // dipakai sebagai order_id Midtrans
 
-            // pending | paid | failed | expired | cancelled
-            // (nanti untuk tracking: processing | shipped | completed)
             $table->string('status', 20)->default('pending')->index();
 
             $table->unsignedBigInteger('subtotal');

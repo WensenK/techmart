@@ -31,7 +31,6 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
   return (
     <div className="space-y-8 sm:space-y-10">
-      {/* Breadcrumb */}
       <nav className="flex flex-wrap items-center gap-1 text-sm text-muted">
         <Link href="/" className="hover:text-ink">Home</Link>
         <ChevronRight className="h-3.5 w-3.5" />

@@ -6,9 +6,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
-// Judul & harga: Chakra Petch (bersudut, nuansa HUD game)
 const display = Chakra_Petch({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display-face" });
-// Teks biasa: Plus Jakarta Sans
 const body = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-body" });
 
 export const metadata: Metadata = {
@@ -16,7 +14,7 @@ export const metadata: Metadata = {
   description: "Toko online laptop, smartphone, dan aksesoris gaming dengan garansi resmi dan pengiriman ke seluruh Indonesia.",
 };
 
-// Pasang class .dark sebelum halaman tampil, supaya tidak berkedip putih saat dark mode
+// Dijalankan sebelum halaman tampil, supaya mode gelap tidak berkedip putih
 const themeInit = `try{var t=localStorage.getItem('techmart_theme');var d=t==='dark'||(t!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d)}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

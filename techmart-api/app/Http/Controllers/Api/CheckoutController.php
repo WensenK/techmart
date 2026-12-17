@@ -87,7 +87,6 @@ class CheckoutController extends Controller
             ]);
         }
 
-        // 1. Kunci stok & buat pesanan (transaksi DB singkat, tanpa memanggil API luar)
         $order = DB::transaction(function () use ($user, $cartItems, $data, $shipping) {
             // Kunci baris produk agar stok tidak bentrok saat checkout bersamaan
             $products = Product::whereIn('id', $cartItems->pluck('product_id'))
@@ -152,11 +151,11 @@ class CheckoutController extends Controller
             return $order;
         });
 
-        // 2. Buat transaksi Midtrans di luar kunci DB, supaya stok produk tidak terkunci selama menunggu Midtrans
+        // Di luar transaksi DB, supaya stok produk tidak terkunci selama menunggu Midtrans
         try {
             $snap = $this->midtrans->createSnapTransaction($order);
         } catch (Throwable $e) {
-            // Gagal: kembalikan stok dan hapus pesanan; keranjang pembeli tetap utuh untuk dicoba lagi
+            // Keranjang belum dikosongkan, jadi pembeli bisa mencoba lagi
             DB::transaction(function () use ($order) {
                 $order->restoreStock();
                 $order->delete();

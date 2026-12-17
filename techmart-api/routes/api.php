@@ -18,11 +18,6 @@ use App\Http\Controllers\Api\TrackingController;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use Illuminate\Support\Facades\Route;
 
-/*
-| Semua route di file ini otomatis berawalan /api
-*/
-
-// ---------- Publik ----------
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
@@ -32,13 +27,11 @@ Route::get('/products/brands', [ProductController::class, 'brands']); // harus s
 Route::get('/products/{slug}', [ProductController::class, 'show']);
 Route::get('/images/{name}', [ProductImageController::class, 'show'])->where('name', '[A-Za-z0-9]+\.[a-z]+');
 
-// Lacak paket berdasarkan nomor resi (tanpa login)
 Route::get('/tracking/{trackingNumber}', [TrackingController::class, 'show'])->middleware('throttle:30,1');
 
-// Webhook Midtrans (tanpa auth, diverifikasi dengan signature)
+// Dipanggil oleh Midtrans, diperiksa lewat signature
 Route::post('/midtrans/notification', [MidtransController::class, 'notification']);
 
-// ---------- Butuh login (Bearer token Sanctum) ----------
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
     Route::post('/logout', [AuthController::class, 'logout']);
@@ -48,10 +41,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::patch('/cart/{cartItem}', [CartController::class, 'update']);
     Route::delete('/cart/{cartItem}', [CartController::class, 'destroy']);
 
-    // Cari kecamatan/kota untuk alamat pengiriman (Biteship Maps)
     Route::get('/areas', [AreaController::class, 'index'])->middleware('throttle:60,1');
 
-    // Ongkir butuh isi keranjang (berat) + kode pos tujuan
     Route::get('/shipping-options', [CheckoutController::class, 'shippingOptions'])->middleware('throttle:30,1');
     Route::post('/checkout', [CheckoutController::class, 'store']);
 
@@ -61,7 +52,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/orders/{order}/change-payment', [OrderController::class, 'changePayment']);
     Route::post('/orders/{order}/complete', [OrderController::class, 'complete']);
 
-    // ---------- Admin (role = admin) ----------
     Route::middleware(EnsureUserIsAdmin::class)->prefix('admin')->group(function () {
         Route::get('/dashboard', AdminDashboardController::class);
 

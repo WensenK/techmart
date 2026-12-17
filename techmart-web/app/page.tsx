@@ -29,7 +29,6 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-12 sm:space-y-16">
-      {/* Hero */}
       <section className="grid grid-cols-1 items-center gap-10 pt-2 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <p className={eyebrow}>Laptop, smartphone & gaming gear bergaransi resmi</p>
@@ -62,7 +61,6 @@ export default async function HomePage() {
         {spotlight ? <SpotlightPanel product={spotlight} /> : <BackendOffline />}
       </section>
 
-      {/* Kategori */}
       <section id="kategori" className="scroll-mt-32">
         <h2 className="text-2xl font-bold sm:text-3xl">Belanja per kategori</h2>
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -90,7 +88,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Produk unggulan */}
       {grid.length > 0 && (
         <section>
           <div className="flex items-end justify-between gap-4">
@@ -110,13 +107,11 @@ export default async function HomePage() {
   );
 }
 
-/** Panel HUD: "spec readout" produk sorotan */
 function SpotlightPanel({ product }: { product: Product }) {
   const specs = Object.entries(product.specs ?? {}).slice(0, 4);
   const discount = discountPercent(product.price, product.compare_price);
 
   return (
-    // Bingkai aksen 1px mengikuti sudut terpotong
     <div className="chamfer-lg bg-primary/50 p-px">
       <div className="chamfer-lg hud-grid bg-surface p-5 sm:p-6">
         <div className="flex items-center justify-between text-xs">
